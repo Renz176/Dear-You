@@ -24,7 +24,7 @@ Using the Supabase CLI from this project directory:
 ```sh
 supabase login
 supabase link --project-ref YOUR-PROJECT-REF
-supabase db push
+supabase db push --remote
 ```
 
 The migration creates `messages`, `reports`, `admin_profiles`, and the private `abuse_events` rate-limit table. It enables RLS, restricts public message reads to approved messages, protects moderation and report data, and adds the tables to Supabase Realtime.
@@ -40,7 +40,7 @@ supabase secrets set ALLOWED_ORIGIN=https://YOUR-PUBLIC-SITE.example
 supabase functions deploy message-gateway
 ```
 
-Set `ALLOWED_ORIGIN` to the exact production site origin (scheme and hostname, without a path). For local testing, use the local Supabase CLI and the local site's origin. The function refuses to start if its required Supabase URL or service-role key is missing.
+Set `ALLOWED_ORIGIN` to the exact production site origin (scheme and hostname, without a path). For this GitHub Pages site, use `https://renz176.github.io`; `/Dear-You/` is the page path and is not part of the origin. The gateway accepts anonymous submissions, so `supabase/config.jsonc` disables the platform JWT check for this function; the gateway applies its own validation and rate limits. For local testing, temporarily set `ALLOWED_ORIGIN` to the local site's origin. The function refuses to start if its required Supabase URL or service-role key is missing.
 
 Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to hosted Edge Functions. For self-hosted or local Edge Function runtimes, configure both as server-side environment variables; never add the service-role key to the frontend or commit it.
 
