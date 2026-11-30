@@ -666,7 +666,6 @@ textarea::placeholder {
 }
 
 .note-text {
-  min-height: 40px;
   margin: 18px 0;
   color: var(--note-foreground);
   font-size: 14px;
@@ -702,7 +701,7 @@ textarea::placeholder {
 
 .empty-state {
   grid-column: 1 / -1;
-  padding: 55px 15px;
+  padding: 34px 15px;
   border: 1px dashed rgba(211, 207, 255, .2);
   border-radius: 15px;
   color: #9fb0bf;
@@ -1648,6 +1647,27 @@ body.light-mode .note-card.note-color-cream {
 
 .admin-section {
   margin-bottom: 76px;
+}
+
+/* Keep the page compact so sections follow one another without oversized gaps. */
+.hero {
+  padding: clamp(38px, 7vw, 64px) 0 clamp(24px, 4vw, 38px);
+}
+
+.collection {
+  padding: clamp(40px, 6vw, 54px) 0;
+}
+
+.guidelines {
+  margin-bottom: 42px;
+}
+
+.how-it-works {
+  margin-bottom: 42px;
+}
+
+.admin-section {
+  margin-bottom: 48px;
 }
 
 .admin-login {
