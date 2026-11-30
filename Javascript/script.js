@@ -492,7 +492,8 @@ async function loadAdminQueue() {
         <p class="report-reason">Reason: ${escapeHTML(report.reason || "Not specified")}</p>
         <p class="note-text">${escapeHTML(report.message)}</p>
         <div class="note-actions"><button type="button" data-action="review-report" data-id="${escapeHTML(report.id)}">MARK REVIEWED ✓</button>
-        <button type="button" data-action="reject" data-id="${escapeHTML(report.message_id)}">REJECT MESSAGE ×</button></div>
+        <button type="button" data-action="reject" data-id="${escapeHTML(report.message_id)}">REJECT MESSAGE ×</button>
+        <button type="button" data-action="delete" data-id="${escapeHTML(report.message_id)}">DELETE MESSAGE</button></div>
       </article>`).join("");
       return;
     }
