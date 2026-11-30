@@ -77,17 +77,82 @@ function renderMessageCard(message, admin = false) {
   </article>`;
 }
 
-function buildWallQuery() {
+function buildWallQuery(from = currentPage * PAGE_SIZE, to = from + PAGE_SIZE - 1) {
   const category = $("#filterCategory").value;
   const search = $("#searchMessages").value.trim();
   let query = supabase.from("messages")
     .select("id,message,category,created_at", { count: "exact" })
     .eq("status", "approved")
     .order("created_at", { ascending: false })
-    .range(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE - 1);
+    .range(from, to);
   if (category !== "all") query = query.eq("category", category);
   if (search) query = query.ilike("message", `%${search.replace(/[%_]/g, "\\$&")}%`);
   return query;
+}
+
+async function fetchAllWallMessages() {
+  const batchSize = 500;
+  const messages = [];
+  for (let offset = 0; ; offset += batchSize) {
+    const { data, error } = await buildWallQuery(offset, offset + batchSize - 1);
+    if (error) throw error;
+    messages.push(...(data || []));
+    if (!data || data.length < batchSize) return messages;
+  }
+}
+
+function messageExportText(messages) {
+  return messages.map((message, index) => {
+    const date = new Date(message.created_at);
+    const dateText = Number.isNaN(date.getTime()) ? "Recently" : date.toLocaleString();
+    return `${index + 1}. ${message.category || "A thought"} - ${dateText}\n${message.message}`;
+  }).join("\n\n");
+}
+
+async function exportWallMessages(print = false) {
+  if (!supabase) return showToast("Connect Supabase before exporting messages.", "error");
+  const button = print ? $("#printAllMessages") : $("#exportMessagesTxt");
+  setLoading(button, true, print ? "PREPARING PRINT..." : "PREPARING TXT...");
+  try {
+    const messages = await fetchAllWallMessages();
+    if (!messages.length) {
+      showToast("There are no approved messages to export.", "error");
+      return;
+    }
+    const text = messageExportText(messages);
+    if (print) {
+      const printCollection = $("#printCollection");
+      printCollection.innerHTML = `<h1>Dear You</h1><p class="print-subtitle">${messages.length} community ${messages.length === 1 ? "message" : "messages"}</p>${messages.map((message) => {
+        const date = new Date(message.created_at);
+        const dateText = Number.isNaN(date.getTime()) ? "Recently" : date.toLocaleString();
+        return `<article class="print-message"><p class="print-meta">${escapeHTML(message.category || "A thought")} - ${escapeHTML(dateText)}</p><p>${escapeHTML(message.message)}</p></article>`;
+      }).join("")}`;
+      printCollection.hidden = false;
+      document.body.classList.add("printing-all");
+      window.addEventListener("afterprint", () => {
+        document.body.classList.remove("printing-all");
+        printCollection.hidden = true;
+        printCollection.replaceChildren();
+      }, { once: true });
+      window.print();
+    } else {
+      const file = new Blob(["\uFEFF", text], { type: "text/plain;charset=utf-8" });
+      const downloadUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "dear-you-messages.txt";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      showToast(`${messages.length} messages exported as TXT.`);
+    }
+  } catch (error) {
+    console.error("Could not export messages:", error);
+    showToast("Messages could not be exported. Please try again.", "error");
+  } finally {
+    setLoading(button, false);
+  }
 }
 
 async function loadWall() {
@@ -216,6 +281,8 @@ $("#searchMessages").addEventListener("input", () => {
 });
 $("#filterCategory").addEventListener("change", () => { currentPage = 0; loadWall(); });
 $("#refreshWall").addEventListener("click", loadWall);
+$("#printAllMessages").addEventListener("click", () => exportWallMessages(true));
+$("#exportMessagesTxt").addEventListener("click", () => exportWallMessages(false));
 $("#previousPage").addEventListener("click", () => { if (currentPage > 0) { currentPage--; loadWall(); } });
 $("#nextPage").addEventListener("click", () => { currentPage++; loadWall(); });
 $("#featuredMessage").addEventListener("click", () => loadFeatured(false));

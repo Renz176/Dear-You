@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#111b2a" />
+    <meta name="theme-color" content="#070b13" />
     <meta
       name="description"
       content="Some words are easier left anonymous. Share a thought with Dear You."
@@ -141,6 +141,12 @@
             </h2>
           </div>
           <div class="collection-actions">
+            <button class="outline-btn" id="printAllMessages" type="button">
+              PRINT ALL ↗
+            </button>
+            <button class="outline-btn" id="exportMessagesTxt" type="button">
+              EXPORT TXT ↓
+            </button>
             <button class="outline-btn" id="featuredMessage" type="button">
               MESSAGE OF THE DAY ✳
             </button>
@@ -340,6 +346,7 @@
         </div>
       </form>
     </dialog>
+    <section id="printCollection" class="print-collection" hidden aria-hidden="true"></section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="confetti" class="confetti" aria-hidden="true"></div>
 
