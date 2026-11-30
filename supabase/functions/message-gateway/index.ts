@@ -16,6 +16,10 @@ const categories = new Set([
 const noteColors = new Set(["rose", "lilac", "peach", "sage", "sky", "cream"]);
 const noteFonts = new Set(["classic", "handwritten", "typewriter"]);
 const noteAlignments = new Set(["left", "center", "right"]);
+const noteDecorations = new Set([
+  "none", "heart", "flower", "sparkle", "butterfly", "envelope", "star",
+  "moon", "sun", "cloud", "leaf", "tulip", "ribbon",
+]);
 const reasons = new Set([
   "Harassment or bullying", "Threat or harmful content", "Personal information", "Other",
 ]);
@@ -88,9 +92,11 @@ Deno.serve(async (request) => {
       const noteColor = payload.noteColor ?? "rose";
       const noteFont = payload.noteFont ?? "classic";
       const noteAlignment = payload.noteAlignment ?? "left";
+      const noteDecoration = payload.noteDecoration ?? "none";
       if (message.length < 2 || message.length > 500 || !categories.has(category)
-        || !noteColors.has(noteColor) || !noteFonts.has(noteFont) || !noteAlignments.has(noteAlignment)) {
-        return response({ error: "Enter a message and choose a valid category, note color, writing style, and alignment." }, 400, corsOrigin);
+        || !noteColors.has(noteColor) || !noteFonts.has(noteFont) || !noteAlignments.has(noteAlignment)
+        || !noteDecorations.has(noteDecoration)) {
+        return response({ error: "Enter a message and choose valid note appearance options." }, 400, corsOrigin);
       }
       if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(message)) {
         return response({ error: "The message contains unsupported characters." }, 400, corsOrigin);
@@ -110,6 +116,7 @@ Deno.serve(async (request) => {
         note_color: noteColor,
         note_font: noteFont,
         note_alignment: noteAlignment,
+        note_decoration: noteDecoration,
         status: "pending",
       });
       if (error) throw error;

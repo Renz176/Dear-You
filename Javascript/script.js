@@ -15,6 +15,12 @@ const categories = [
 const noteColors = new Set(["rose", "lilac", "peach", "sage", "sky", "cream"]);
 const noteFonts = new Set(["classic", "handwritten", "typewriter"]);
 const noteAlignments = new Set(["left", "center", "right"]);
+const noteDecorationGlyphs = new Map([
+  ["heart", "♡"], ["flower", "🌸"], ["sparkle", "✨"], ["butterfly", "🦋"],
+  ["envelope", "💌"], ["star", "⭐"], ["moon", "🌙"], ["sun", "☀️"],
+  ["cloud", "☁️"], ["leaf", "🍃"], ["tulip", "🌷"], ["ribbon", "🎀"],
+]);
+const noteDecorations = new Set(["none", ...noteDecorationGlyphs.keys()]);
 let currentPage = 0;
 let wallChannel;
 let adminChannel;
@@ -64,6 +70,15 @@ function getNoteAlignment(message) {
   return noteAlignments.has(message?.note_alignment) ? message.note_alignment : "left";
 }
 
+function getNoteDecoration(message) {
+  return noteDecorations.has(message?.note_decoration) ? message.note_decoration : "none";
+}
+
+function renderNoteDecoration(message) {
+  const glyph = noteDecorationGlyphs.get(getNoteDecoration(message));
+  return glyph ? `<span class="note-decoration" aria-hidden="true">${escapeHTML(glyph)}</span>` : "";
+}
+
 function updateWritingStats() {
   const text = messageText.value;
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -78,6 +93,7 @@ function renderMessageCard(message, admin = false) {
   const noteColor = getNoteColor(message);
   const noteFont = getNoteFont(message);
   const noteAlignment = getNoteAlignment(message);
+  const noteDecoration = getNoteDecoration(message);
   const textActions = `<button type="button" data-copy-message>COPY TEXT</button>
         <button type="button" data-print-message>PRINT</button>`;
   const actions = admin
@@ -86,8 +102,9 @@ function renderMessageCard(message, admin = false) {
         <button type="button" data-action="delete" data-id="${escapeHTML(message.id)}">DELETE</button>${textActions}</div>`
     : `<div class="note-actions">${textActions}<button type="button" data-report="${escapeHTML(message.id)}">REPORT MESSAGE ⚑</button></div>`;
   const body = message.message || "";
-  return `<article class="note-card message-card note-color-${noteColor} note-font-${noteFont} note-align-${noteAlignment}">
+  return `<article class="note-card message-card note-color-${noteColor} note-font-${noteFont} note-align-${noteAlignment}${noteDecoration === "none" ? "" : " has-decoration"}">
     <div class="note-meta"><span><span class="anonymous-avatar" aria-hidden="true">D.</span> ${escapeHTML(message.category || "A thought")}</span><time>${escapeHTML(dateText)}</time></div>
+    ${renderNoteDecoration(message)}
     ${message.status ? `<span class="status-pill status-${escapeHTML(message.status)}">${escapeHTML(message.status)}</span>` : ""}
     ${message.reason ? `<p class="report-reason">Report reason: ${escapeHTML(message.reason)}</p>` : ""}
     <p class="note-text">${escapeHTML(body)}</p>${message.report_count ? `<p class="report-count">${Number(message.report_count)} report(s)</p>` : ""}
@@ -99,7 +116,7 @@ function buildWallQuery(from = currentPage * PAGE_SIZE, to = from + PAGE_SIZE - 
   const category = $("#filterCategory").value;
   const search = $("#searchMessages").value.trim();
   let query = supabase.from("messages")
-    .select("id,message,category,note_color,note_font,note_alignment,created_at", { count: "exact" })
+    .select("id,message,category,note_color,note_font,note_alignment,note_decoration,created_at", { count: "exact" })
     .eq("status", "approved")
     .order("created_at", { ascending: false })
     .range(from, to);
@@ -123,7 +140,7 @@ function messageExportText(messages) {
   return messages.map((message, index) => {
     const date = new Date(message.created_at);
     const dateText = Number.isNaN(date.getTime()) ? "Recently" : date.toLocaleString();
-    return `${index + 1}. ${message.category || "A thought"} (${getNoteColor(message)}, ${getNoteFont(message)}, ${getNoteAlignment(message)} aligned) - ${dateText}\n${message.message}`;
+    return `${index + 1}. ${message.category || "A thought"} (${getNoteColor(message)}, ${getNoteFont(message)}, ${getNoteAlignment(message)} aligned, ${getNoteDecoration(message)} decoration) - ${dateText}\n${message.message}`;
   }).join("\n\n");
 }
 
@@ -143,7 +160,8 @@ async function exportWallMessages(print = false) {
       printCollection.innerHTML = `<h1>Dear You</h1><p class="print-subtitle">${messages.length} community ${messages.length === 1 ? "message" : "messages"}</p>${messages.map((message) => {
         const date = new Date(message.created_at);
         const dateText = Number.isNaN(date.getTime()) ? "Recently" : date.toLocaleString();
-        return `<article class="print-message note-color-${getNoteColor(message)} note-font-${getNoteFont(message)} note-align-${getNoteAlignment(message)}"><p class="print-meta">${escapeHTML(message.category || "A thought")} · ${getNoteColor(message)} · ${escapeHTML(dateText)}</p><p class="note-text">${escapeHTML(message.message)}</p></article>`;
+        const decoration = getNoteDecoration(message);
+        return `<article class="print-message note-color-${getNoteColor(message)} note-font-${getNoteFont(message)} note-align-${getNoteAlignment(message)}${decoration === "none" ? "" : " has-decoration"}"><p class="print-meta">${escapeHTML(message.category || "A thought")} · ${getNoteColor(message)} · ${escapeHTML(dateText)}</p>${renderNoteDecoration(message)}<p class="note-text">${escapeHTML(message.message)}</p></article>`;
       }).join("")}`;
       printCollection.hidden = false;
       document.body.classList.add("printing-all");
@@ -231,7 +249,7 @@ async function loadFeatured(random = false) {
       index = dayNumber % count;
     }
     const { data, error } = await supabase.from("messages")
-      .select("id,message,category,note_color,note_font,note_alignment,created_at").eq("status", "approved")
+      .select("id,message,category,note_color,note_font,note_alignment,note_decoration,created_at").eq("status", "approved")
       .order("created_at", { ascending: false }).range(index, index).maybeSingle();
     if (error) throw error;
     if (!data) throw new Error("The featured message is not available.");
@@ -268,18 +286,20 @@ messageForm.addEventListener("submit", async (event) => {
   const noteColor = messageForm.elements.noteColor.value;
   const noteFont = messageForm.elements.noteFont.value;
   const noteAlignment = messageForm.elements.noteAlignment.value;
+  const noteDecoration = messageForm.elements.noteDecoration.value;
   const trap = $("#website").value;
   if (trap) return;
   if (message.length < 2 || message.length > 500 || !categories.includes(category)
-    || !noteColors.has(noteColor) || !noteFonts.has(noteFont) || !noteAlignments.has(noteAlignment)) {
-    showToast("Please enter a message of 2–500 characters and choose a category.", "error");
+    || !noteColors.has(noteColor) || !noteFonts.has(noteFont) || !noteAlignments.has(noteAlignment)
+    || !noteDecorations.has(noteDecoration)) {
+    showToast("Please check your message and note customization choices.", "error");
     return;
   }
   const button = $("#submitMessage");
   setLoading(button, true, "SENDING...");
   try {
     const { error } = await supabase.functions.invoke("message-gateway", {
-      body: { action: "submit", message, category, noteColor, noteFont, noteAlignment },
+      body: { action: "submit", message, category, noteColor, noteFont, noteAlignment, noteDecoration },
     });
     if (error) {
       const detail = error.context?.json ? await error.context.json().catch(() => null) : null;
@@ -490,7 +510,7 @@ async function loadAdminQueue() {
       if (!reportRows?.length) return showEmpty(grid, "No pending reports", "Reports submitted by the community will appear here.");
       const ids = [...new Set(reportRows.map((report) => report.message_id))];
       const { data: messages, error: messageError } = await supabase.from("messages")
-        .select("id,message,category,note_color,note_font,note_alignment,created_at,status,report_count").in("id", ids);
+        .select("id,message,category,note_color,note_font,note_alignment,note_decoration,created_at,status,report_count").in("id", ids);
       if (messageError) throw messageError;
       const byId = new Map((messages || []).map((message) => [message.id, message]));
       const rows = reportRows.map((report) => ({
@@ -500,12 +520,14 @@ async function loadAdminQueue() {
         note_color: byId.get(report.message_id)?.note_color || "rose",
         note_font: byId.get(report.message_id)?.note_font || "classic",
         note_alignment: byId.get(report.message_id)?.note_alignment || "left",
+        note_decoration: byId.get(report.message_id)?.note_decoration || "none",
       })).filter((report) =>
         (category === "all" || report.category === category)
         && (!search || `${report.reason} ${report.message}`.toLocaleLowerCase().includes(search.toLocaleLowerCase())));
       if (!rows.length) return showEmpty(grid, "No matching reports", "Try changing the search or category filter.");
-      grid.innerHTML = rows.map((report) => `<article class="note-card message-card note-color-${getNoteColor(report)} note-font-${getNoteFont(report)} note-align-${getNoteAlignment(report)}">
+      grid.innerHTML = rows.map((report) => `<article class="note-card message-card note-color-${getNoteColor(report)} note-font-${getNoteFont(report)} note-align-${getNoteAlignment(report)}${getNoteDecoration(report) === "none" ? "" : " has-decoration"}">
         <div class="note-meta"><span>COMMUNITY REPORT</span><time>${escapeHTML(new Date(report.created_at).toLocaleString())}</time></div>
+        ${renderNoteDecoration(report)}
         <p class="report-reason">Reason: ${escapeHTML(report.reason || "Not specified")}</p>
         <p class="note-text">${escapeHTML(report.message)}</p>
         <div class="note-actions"><button type="button" data-action="review-report" data-id="${escapeHTML(report.id)}">MARK REVIEWED ✓</button>
@@ -515,7 +537,7 @@ async function loadAdminQueue() {
       return;
     }
     let query = supabase.from("messages")
-      .select("id,message,category,note_color,note_font,note_alignment,created_at,status,report_count")
+      .select("id,message,category,note_color,note_font,note_alignment,note_decoration,created_at,status,report_count")
       .eq("status", status).order("created_at", { ascending: false }).limit(100);
     if (category !== "all") query = query.eq("category", category);
     if (search) query = query.ilike("message", `%${search.replace(/[%_]/g, "\\$&")}%`);

@@ -707,6 +707,21 @@ textarea::placeholder {
   overflow-wrap: anywhere;
 }
 
+.note-decoration {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 16px;
+  font-size: 22px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(50, 30, 45, .18));
+  pointer-events: none;
+}
+
+.note-card.has-decoration .note-meta time {
+  margin-right: 30px;
+}
+
 .note-font-handwritten .note-text {
   font-family: 'Dancing Script', 'Segoe Script', cursive;
   font-size: 20px;
@@ -1262,6 +1277,7 @@ body.light-mode footer a {
   }
 
   .print-message {
+    position: relative;
     break-inside: avoid;
     margin: 0 0 18px;
     padding: 12px 14px;
@@ -1282,6 +1298,10 @@ body.light-mode footer a {
     margin-bottom: 5px;
     color: #555;
     font-size: 11px;
+  }
+
+  .print-message.has-decoration .print-meta {
+    padding-right: 32px;
   }
 
   .print-message.note-color-rose { background: linear-gradient(145deg, #f8dfe4, #fff2ef); }

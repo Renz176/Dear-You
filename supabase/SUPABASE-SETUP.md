@@ -27,7 +27,7 @@ supabase link --project-ref YOUR-PROJECT-REF
 supabase db push --remote
 ```
 
-The migrations create `messages`, `reports`, `admin_profiles`, and the private `abuse_events` rate-limit table. Messages store a validated note color, writing style (`classic`, `handwritten`, or `typewriter`), and text alignment (`left`, `center`, or `right`) chosen in the composer. The migrations enable RLS, restrict public message reads to approved messages, protect moderation and report data, and add the tables to Supabase Realtime.
+The migrations create `messages`, `reports`, `admin_profiles`, and the private `abuse_events` rate-limit table. Messages store a validated note color, writing style (`classic`, `handwritten`, or `typewriter`), text alignment (`left`, `center`, or `right`), and decoration (`none` plus twelve small symbols) chosen in the composer. The migrations enable RLS, restrict public message reads to approved messages, protect moderation and report data, and add the tables to Supabase Realtime.
 
 If applying through the dashboard instead, paste and run `supabase/migrations/20261201000000_dear_you.sql` in the SQL Editor.
 
