@@ -4,11 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#070b13" />
-    <meta name="description" content="Some words are easier left anonymous. Share a thought with Dear You." />
+    <meta
+      name="description"
+      content="Some words are easier left anonymous. Share a thought with Dear You."
+    />
     <title>Dear You — Some words are easier left anonymous.</title>
-    <link rel="stylesheet" href="styles.css" />
-    <script src="supabase-config.js"></script>
-    <script type="module" src="script.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="supabase/supabase-config.js"></script>
+    <script type="module" src="Javascript/script.js"></script>
   </head>
   <body>
     <header class="topbar">
@@ -21,8 +24,18 @@
         <a href="#admin">ADMIN</a>
       </nav>
       <div class="top-tools">
-        <span class="top-note"><i aria-hidden="true"></i> YOUR WORDS. YOUR SPACE.</span>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch theme">☼</button>
+        <span class="top-note"
+          ><i aria-hidden="true"></i> YOUR WORDS. YOUR SPACE.</span
+        >
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          type="button"
+          aria-label="Switch to light mode"
+          title="Switch theme"
+        >
+          ☼
+        </button>
       </div>
     </header>
 
@@ -30,13 +43,22 @@
       <section class="hero">
         <p class="eyebrow">A LITTLE SPACE FOR YOUR WORDS</p>
         <h1>Say it.<br /><span>Leave it here.</span></h1>
-        <p class="intro">Some words are easier left anonymous. Share what is on your mind, or find a little comfort in the words of others.</p>
+        <p class="intro">
+          Some words are easier left anonymous. Share what is on your mind, or
+          find a little comfort in the words of others.
+        </p>
         <div class="hero-actions">
           <a class="primary-btn" href="#send">SEND A MESSAGE <span>↗</span></a>
           <a class="outline-btn" href="#wall">READ MESSAGES ↓</a>
-          <button class="outline-btn" id="shareSite" type="button">SHARE DEAR YOU ↗</button>
+          <button class="outline-btn" id="shareSite" type="button">
+            SHARE DEAR YOU ↗
+          </button>
         </div>
-        <p class="live-count"><span class="live-dot"></span><strong id="approvedCount">—</strong> messages shared with the community</p>
+        <p class="live-count">
+          <span class="live-dot"></span
+          ><strong id="approvedCount">—</strong> messages shared with the
+          community
+        </p>
       </section>
 
       <section class="composer panel" id="send">
@@ -45,17 +67,32 @@
             <p class="eyebrow">01 / SEND A MESSAGE</p>
             <h2>Get it off your chest.</h2>
           </div>
-          <span class="lock"><span aria-hidden="true">◈</span> SHARED ANONYMOUSLY</span>
+          <span class="lock"
+            ><span aria-hidden="true">◈</span> SHARED ANONYMOUSLY</span
+          >
         </div>
         <form id="messageForm">
           <label for="messageText">YOUR MESSAGE</label>
-          <textarea id="messageText" name="message" maxlength="500" placeholder="Write whatever is on your mind..." required></textarea>
+          <textarea
+            id="messageText"
+            name="message"
+            maxlength="500"
+            placeholder="Write whatever is on your mind..."
+            required
+          ></textarea>
           <div class="writing-stats" aria-live="polite">
             <span id="wordCount">0 words</span>
             <span><span id="charCount">0</span> / 500 characters</span>
           </div>
-          <label class="recipient-label" for="messageCategory">CHOOSE A CATEGORY</label>
-          <select id="messageCategory" class="recipient-input" name="category" required>
+          <label class="recipient-label" for="messageCategory"
+            >CHOOSE A CATEGORY</label
+          >
+          <select
+            id="messageCategory"
+            class="recipient-input"
+            name="category"
+            required
+          >
             <option value="Confession">Confession</option>
             <option value="Crush Confession">Crush Confession</option>
             <option value="Appreciation">Appreciation</option>
@@ -65,84 +102,181 @@
             <option value="Greetings">Greetings</option>
             <option value="Random Thoughts">Random Thoughts</option>
           </select>
-          <label class="honeypot" aria-hidden="true" for="website">Leave this field empty</label>
-          <input class="honeypot" id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          <label class="honeypot" aria-hidden="true" for="website"
+            >Leave this field empty</label
+          >
+          <input
+            class="honeypot"
+            id="website"
+            name="website"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+          />
           <div class="form-bottom">
-            <p class="form-note">Messages are reviewed before they appear on the wall.</p>
-            <button class="primary-btn" id="submitMessage" type="submit">SEND ANONYMOUSLY <span>↗</span></button>
+            <p class="form-note">
+              Messages are reviewed before they appear on the wall.
+            </p>
+            <button class="primary-btn" id="submitMessage" type="submit">
+              SEND ANONYMOUSLY <span>↗</span>
+            </button>
           </div>
         </form>
-        <p class="privacy-hint">No name, email, or account is required. We do not promise absolute anonymity: limited technical information may be processed by Supabase and our server-side abuse protections.</p>
+        <p class="privacy-hint">
+          No name, email, or account is required. We do not promise absolute
+          anonymity: limited technical information may be processed by Supabase
+          and our server-side abuse protections.
+        </p>
       </section>
 
       <section class="collection" id="wall">
         <div class="collection-head">
           <div>
             <p class="eyebrow">02 / COMMUNITY WALL</p>
-            <h2>Words from others<span class="count" id="wallCount">—</span></h2>
+            <h2>
+              Words from others<span class="count" id="wallCount">—</span>
+            </h2>
           </div>
           <div class="collection-actions">
-            <button class="outline-btn" id="featuredMessage" type="button">MESSAGE OF THE DAY ✳</button>
-            <button class="outline-btn" id="randomMessage" type="button">SURPRISE ME ↗</button>
+            <button class="outline-btn" id="featuredMessage" type="button">
+              MESSAGE OF THE DAY ✳
+            </button>
+            <button class="outline-btn" id="randomMessage" type="button">
+              SURPRISE ME ↗
+            </button>
           </div>
         </div>
-        <div id="featuredCard" class="featured-card" hidden aria-live="polite"></div>
+        <div
+          id="featuredCard"
+          class="featured-card"
+          hidden
+          aria-live="polite"
+        ></div>
         <div class="filter-row">
-          <label class="sr-only" for="searchMessages">Search approved messages</label>
-          <input id="searchMessages" type="search" placeholder="Search messages..." autocomplete="off" />
+          <label class="sr-only" for="searchMessages"
+            >Search approved messages</label
+          >
+          <input
+            id="searchMessages"
+            type="search"
+            placeholder="Search messages..."
+            autocomplete="off"
+          />
           <div class="filter-controls">
-            <label class="sr-only" for="filterCategory">Filter by category</label>
+            <label class="sr-only" for="filterCategory"
+              >Filter by category</label
+            >
             <select id="filterCategory" aria-label="Filter by category">
               <option value="all">All categories</option>
-              <option>Confession</option><option>Crush Confession</option><option>Appreciation</option>
-              <option>Compliment</option><option>Friendship</option><option>Questions</option>
-              <option>Greetings</option><option>Random Thoughts</option>
+              <option>Confession</option>
+              <option>Crush Confession</option>
+              <option>Appreciation</option>
+              <option>Compliment</option>
+              <option>Friendship</option>
+              <option>Questions</option>
+              <option>Greetings</option>
+              <option>Random Thoughts</option>
             </select>
-            <button class="outline-btn" id="refreshWall" type="button">REFRESH ↻</button>
+            <button class="outline-btn" id="refreshWall" type="button">
+              REFRESH ↻
+            </button>
           </div>
         </div>
         <div id="messagesGrid" class="notes-grid" aria-live="polite">
-          <div class="empty-state"><span class="loader" aria-hidden="true"></span><h3>Finding the words...</h3><p>Loading approved messages.</p></div>
+          <div class="empty-state">
+            <span class="loader" aria-hidden="true"></span>
+            <h3>Finding the words...</h3>
+            <p>Loading approved messages.</p>
+          </div>
         </div>
         <div class="pagination">
-          <button class="outline-btn" id="previousPage" type="button" disabled>← NEWER</button>
+          <button class="outline-btn" id="previousPage" type="button" disabled>
+            ← NEWER
+          </button>
           <span id="pageLabel">Page 1</span>
-          <button class="outline-btn" id="nextPage" type="button" disabled>OLDER →</button>
+          <button class="outline-btn" id="nextPage" type="button" disabled>
+            OLDER →
+          </button>
         </div>
       </section>
 
       <section class="guidelines panel">
         <p class="eyebrow">A KINDER CORNER OF THE INTERNET</p>
         <h2>Leave room for kindness.</h2>
-        <p>Share honestly, but never post identifying details, threats, harassment, or words intended to hurt someone. Every message is reviewed before publishing. Use the report button if something on the wall does not feel right.</p>
+        <p>
+          Share honestly, but never post identifying details, threats,
+          harassment, or words intended to hurt someone. Every message is
+          reviewed before publishing. Use the report button if something on the
+          wall does not feel right.
+        </p>
       </section>
 
       <section class="how-it-works">
         <p class="eyebrow">A SMALL NOTE, A KINDER COMMUNITY</p>
         <h2>How Dear You works.</h2>
         <div class="steps-grid">
-          <article><span>01</span><h3>Write it out</h3><p>Choose a category and send a thought without adding your name.</p></article>
-          <article><span>02</span><h3>We take a look</h3><p>Every message is reviewed before it can be seen by the community.</p></article>
-          <article><span>03</span><h3>Words find their way</h3><p>Approved messages appear on the wall for others to read and connect with.</p></article>
+          <article>
+            <span>01</span>
+            <h3>Write it out</h3>
+            <p>
+              Choose a category and send a thought without adding your name.
+            </p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>We take a look</h3>
+            <p>
+              Every message is reviewed before it can be seen by the community.
+            </p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Words find their way</h3>
+            <p>
+              Approved messages appear on the wall for others to read and
+              connect with.
+            </p>
+          </article>
         </div>
       </section>
 
       <section class="admin-section panel" id="admin">
         <div class="section-heading">
-          <div><p class="eyebrow">03 / MODERATION</p><h2>Administrator access.</h2></div>
-          <span class="lock"><span aria-hidden="true">◈</span> AUTHORIZED ACCOUNTS ONLY</span>
+          <div>
+            <p class="eyebrow">03 / MODERATION</p>
+            <h2>Administrator access.</h2>
+          </div>
+          <span class="lock"
+            ><span aria-hidden="true">◈</span> AUTHORIZED ACCOUNTS ONLY</span
+          >
         </div>
         <form id="adminLoginForm" class="admin-login">
           <label for="adminEmail">ADMIN EMAIL</label>
-          <input class="recipient-input" id="adminEmail" type="email" autocomplete="username" required />
+          <input
+            class="recipient-input"
+            id="adminEmail"
+            type="email"
+            autocomplete="username"
+            required
+          />
           <label for="adminPassword">PASSWORD</label>
-          <input class="recipient-input" id="adminPassword" type="password" autocomplete="current-password" required />
-          <button class="primary-btn" type="submit">SIGN IN <span>↗</span></button>
+          <input
+            class="recipient-input"
+            id="adminPassword"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+          <button class="primary-btn" type="submit">
+            SIGN IN <span>↗</span>
+          </button>
         </form>
         <div id="adminDashboard" hidden>
           <div class="admin-toolbar">
             <p id="adminIdentity"></p>
-            <button class="outline-btn" id="adminSignOut" type="button">SIGN OUT</button>
+            <button class="outline-btn" id="adminSignOut" type="button">
+              SIGN OUT
+            </button>
           </div>
           <div class="analytics" id="analytics"></div>
           <div class="admin-controls">
@@ -153,14 +287,27 @@
               <option value="rejected">Rejected messages</option>
               <option value="reports">Reports</option>
             </select>
-            <label class="sr-only" for="adminSearch">Search moderation queue</label>
-            <input id="adminSearch" type="search" placeholder="Search queue..." />
-            <label class="sr-only" for="adminCategory">Filter moderation by category</label>
+            <label class="sr-only" for="adminSearch"
+              >Search moderation queue</label
+            >
+            <input
+              id="adminSearch"
+              type="search"
+              placeholder="Search queue..."
+            />
+            <label class="sr-only" for="adminCategory"
+              >Filter moderation by category</label
+            >
             <select id="adminCategory" aria-label="Filter by category">
               <option value="all">All categories</option>
-              <option>Confession</option><option>Crush Confession</option><option>Appreciation</option>
-              <option>Compliment</option><option>Friendship</option><option>Questions</option>
-              <option>Greetings</option><option>Random Thoughts</option>
+              <option>Confession</option>
+              <option>Crush Confession</option>
+              <option>Appreciation</option>
+              <option>Compliment</option>
+              <option>Friendship</option>
+              <option>Questions</option>
+              <option>Greetings</option>
+              <option>Random Thoughts</option>
             </select>
           </div>
           <div id="adminGrid" class="notes-grid" aria-live="polite"></div>
@@ -176,12 +323,16 @@
         <label for="reportReason">WHY ARE YOU REPORTING IT?</label>
         <select id="reportReason" class="recipient-input" required>
           <option value="Harassment or bullying">Harassment or bullying</option>
-          <option value="Threat or harmful content">Threat or harmful content</option>
+          <option value="Threat or harmful content">
+            Threat or harmful content
+          </option>
           <option value="Personal information">Personal information</option>
           <option value="Other">Other</option>
         </select>
         <div class="dialog-actions">
-          <button class="outline-btn" type="button" id="cancelReport">CANCEL</button>
+          <button class="outline-btn" type="button" id="cancelReport">
+            CANCEL
+          </button>
           <button class="primary-btn" type="submit">SUBMIT REPORT</button>
         </div>
       </form>
@@ -189,6 +340,10 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="confetti" class="confetti" aria-hidden="true"></div>
 
-    <footer><span>DEAR YOU © 2026</span><span>SOME WORDS ARE EASIER LEFT ANONYMOUS.</span><a href="#top">BACK TO TOP ↑</a></footer>
+    <footer>
+      <span>DEAR YOU © 2026</span
+      ><span>SOME WORDS ARE EASIER LEFT ANONYMOUS.</span
+      ><a href="#top">BACK TO TOP ↑</a>
+    </footer>
   </body>
 </html>

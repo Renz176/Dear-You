@@ -5,7 +5,7 @@ The existing single-page design is kept in HTML, CSS, and JavaScript. Supabase i
 ## 1. Create and configure a Supabase project
 
 1. Create a Supabase project and keep its project URL and publishable/anon key handy.
-2. Copy the values from `.env.example` into `supabase-config.js`:
+2. Copy the values from `supabase/.env.example` into `supabase/supabase-config.js`:
 
    ```js
    window.DEAR_YOU_CONFIG = Object.freeze({
@@ -66,7 +66,7 @@ Serve this folder over HTTP(S); ES modules do not work reliably from a `file://`
 python -m http.server 4173
 ```
 
-Open `http://localhost:4173`. Deploy the folder's static files to any static host that serves `index.html`, `styles.css`, `script.js`, and `supabase-config.js`. Configure the SPA fallback only if you add routed URLs in a later version. Keep `supabase-config.js` limited to public project settings.
+Open `http://localhost:4173`. Deploy the project folder while preserving its layout: `index.html`, `css/styles.css`, `Javascript/script.js`, and `supabase/supabase-config.js`. Keep `supabase/supabase-config.js` limited to public project settings.
 
 ## 6. Verify security and core flows
 

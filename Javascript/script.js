@@ -90,7 +90,7 @@ function buildWallQuery() {
 
 async function loadWall() {
   if (!supabase) {
-    showEmpty(messagesGrid, "Connect your Supabase project", "Add your project URL and publishable key in supabase-config.js to load the message wall.");
+    showEmpty(messagesGrid, "Connect your Supabase project", "Add your project URL and publishable key in supabase/supabase-config.js to load the message wall.");
     $("#approvedCount").textContent = "—";
     $("#wallCount").textContent = "—";
     return;
