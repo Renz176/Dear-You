@@ -14,6 +14,8 @@ const categories = new Set([
   "Friendship", "Questions", "Greetings", "Random Thoughts",
 ]);
 const noteColors = new Set(["rose", "lilac", "peach", "sage", "sky", "cream"]);
+const noteFonts = new Set(["classic", "handwritten", "typewriter"]);
+const noteAlignments = new Set(["left", "center", "right"]);
 const reasons = new Set([
   "Harassment or bullying", "Threat or harmful content", "Personal information", "Other",
 ]);
@@ -84,8 +86,11 @@ Deno.serve(async (request) => {
       const message = typeof payload.message === "string" ? payload.message.trim() : "";
       const category = payload.category;
       const noteColor = payload.noteColor ?? "rose";
-      if (message.length < 2 || message.length > 500 || !categories.has(category) || !noteColors.has(noteColor)) {
-        return response({ error: "Enter a message between 2 and 500 characters, choose a valid category, and select a note color." }, 400, corsOrigin);
+      const noteFont = payload.noteFont ?? "classic";
+      const noteAlignment = payload.noteAlignment ?? "left";
+      if (message.length < 2 || message.length > 500 || !categories.has(category)
+        || !noteColors.has(noteColor) || !noteFonts.has(noteFont) || !noteAlignments.has(noteAlignment)) {
+        return response({ error: "Enter a message and choose a valid category, note color, writing style, and alignment." }, 400, corsOrigin);
       }
       if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(message)) {
         return response({ error: "The message contains unsupported characters." }, 400, corsOrigin);
@@ -103,6 +108,8 @@ Deno.serve(async (request) => {
         message,
         category,
         note_color: noteColor,
+        note_font: noteFont,
+        note_alignment: noteAlignment,
         status: "pending",
       });
       if (error) throw error;
