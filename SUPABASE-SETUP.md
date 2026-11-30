@@ -1,0 +1,81 @@
+# DEAR YOU — Supabase setup
+
+The existing single-page design is kept in HTML, CSS, and JavaScript. Supabase is the persistent backend; the frontend loads `supabase-js` as an ES module and uses only the project URL and publishable key. No service-role key belongs in the browser.
+
+## 1. Create and configure a Supabase project
+
+1. Create a Supabase project and keep its project URL and publishable/anon key handy.
+2. Copy the values from `.env.example` into `supabase-config.js`:
+
+   ```js
+   window.DEAR_YOU_CONFIG = Object.freeze({
+     url: "https://YOUR-PROJECT-REF.supabase.co",
+     anonKey: "YOUR-PUBLISHABLE-OR-ANON-KEY",
+   });
+   ```
+
+3. Keep the service-role key out of this file and all browser code. It is not required by the frontend.
+4. In Supabase Auth settings, disable public sign-ups. Create administrator accounts yourself from the Supabase dashboard; public website visitors do not get an account-creation flow.
+
+## 2. Apply the database migration
+
+Using the Supabase CLI from this project directory:
+
+```sh
+supabase login
+supabase link --project-ref YOUR-PROJECT-REF
+supabase db push
+```
+
+The migration creates `messages`, `reports`, `admin_profiles`, and the private `abuse_events` rate-limit table. It enables RLS, restricts public message reads to approved messages, protects moderation and report data, and adds the tables to Supabase Realtime.
+
+If applying through the dashboard instead, paste and run `supabase/migrations/20261201000000_dear_you.sql` in the SQL Editor.
+
+## 3. Deploy the secure message gateway
+
+The `message-gateway` Edge Function is the only public path for creating messages and reports. It validates content, rejects email addresses and phone-number-like strings, hashes the client IP for short-lived rate limiting, prevents repeat submissions, and inserts pending messages using its server-side key.
+
+```sh
+supabase secrets set ALLOWED_ORIGIN=https://YOUR-PUBLIC-SITE.example
+supabase functions deploy message-gateway
+```
+
+Set `ALLOWED_ORIGIN` to the exact production site origin (scheme and hostname, without a path). For local testing, use the local Supabase CLI and the local site's origin. The function refuses to start if its required Supabase URL or service-role key is missing.
+
+Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to hosted Edge Functions. For self-hosted or local Edge Function runtimes, configure both as server-side environment variables; never add the service-role key to the frontend or commit it.
+
+## 4. Create an administrator
+
+1. With public sign-ups disabled, create an administrator user in **Supabase Dashboard → Authentication → Users → Add user**.
+2. Copy that user's UUID and run this statement in the SQL Editor:
+
+   ```sql
+   insert into public.admin_profiles (id, role)
+   values ('AUTH-USER-UUID', 'admin');
+   ```
+
+3. Sign in through the moderation section at the bottom of the site. The browser checks the profile for a useful error message, while RLS independently enforces the admin role for every protected database operation.
+
+Never add an `admin_profiles` insert policy for `anon` or regular `authenticated` users.
+
+## 5. Run and deploy the site
+
+Serve this folder over HTTP(S); ES modules do not work reliably from a `file://` URL. For local preview, any static web server is sufficient, for example:
+
+```sh
+python -m http.server 4173
+```
+
+Open `http://localhost:4173`. Deploy the folder's static files to any static host that serves `index.html`, `styles.css`, `script.js`, and `supabase-config.js`. Configure the SPA fallback only if you add routed URLs in a later version. Keep `supabase-config.js` limited to public project settings.
+
+## 6. Verify security and core flows
+
+- Submit a message and confirm it is stored with `status = 'pending'`.
+- As a public visitor, confirm the wall and approved-message count do not include pending or rejected rows.
+- Sign in as a provisioned admin, approve a message, and confirm the wall updates through Realtime.
+- Reject a message and verify it is no longer public.
+- Report an approved message, confirm it appears in the admin report queue, and mark it reviewed.
+- Test unauthorized users against the `messages`, `reports`, and `admin_profiles` tables using the Supabase API; RLS must deny moderation access.
+- Test the website on a narrow phone viewport and ensure the message form, wall controls, and moderation panel remain usable.
+
+The application cannot apply migrations, deploy Edge Functions, or validate live RLS without access to the actual Supabase project. Do not treat the project as production-ready until the setup and checks above have been completed.
