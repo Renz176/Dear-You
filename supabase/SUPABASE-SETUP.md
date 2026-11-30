@@ -47,7 +47,7 @@ Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to hosted Edge 
 ## 4. Create an administrator
 
 1. With public sign-ups disabled, create an administrator user in **Supabase Dashboard → Authentication → Users → Add user**.
-2. Copy that user's UUID and run this statement in the SQL Editor:
+2. The configured administrator UUID `2d0fa7ab-afa0-4729-b7f7-23e55f9c94c5` is granted access by migration `supabase/migrations/20261201000001_grant_admin_2d0fa7ab.sql`. For another administrator, copy that user's UUID and run this statement in the SQL Editor:
 
    ```sql
    insert into public.admin_profiles (id, role)
