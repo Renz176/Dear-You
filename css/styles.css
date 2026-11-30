@@ -1267,6 +1267,8 @@ body.light-mode footer a {
     padding: 12px 14px;
     border-radius: 8px;
     border-bottom: 1px solid #ddd;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   .print-message p {
@@ -1282,12 +1284,12 @@ body.light-mode footer a {
     font-size: 11px;
   }
 
-  .print-message.note-color-rose { background: #f8dfe4; }
-  .print-message.note-color-lilac { background: #eee0f0; }
-  .print-message.note-color-peach { background: #f8e5d6; }
-  .print-message.note-color-sage { background: #deece1; }
-  .print-message.note-color-sky { background: #dde8f4; }
-  .print-message.note-color-cream { background: #f4edda; }
+  .print-message.note-color-rose { background: linear-gradient(145deg, #f8dfe4, #fff2ef); }
+  .print-message.note-color-lilac { background: linear-gradient(145deg, #eee0f0, #fbf1f7); }
+  .print-message.note-color-peach { background: linear-gradient(145deg, #f8e5d6, #fff6ed); }
+  .print-message.note-color-sage { background: linear-gradient(145deg, #deece1, #f3f7ec); }
+  .print-message.note-color-sky { background: linear-gradient(145deg, #dde8f4, #f0f4fa); }
+  .print-message.note-color-cream { background: linear-gradient(145deg, #f4edda, #fcf8eb); }
 
   body.printing-message * {
     visibility: hidden !important;
@@ -1306,7 +1308,7 @@ body.light-mode footer a {
     margin: 0 !important;
     border: 1px solid #bbb !important;
     color: #111 !important;
-    background: #fff !important;
+    background: var(--mood-color) !important;
     box-shadow: none !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -1350,6 +1352,8 @@ body.light-mode footer a {
     margin-bottom: 12px;
     border: 1px solid #777;
     background: var(--mood-color);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   .note-meta {
