@@ -315,6 +315,72 @@ textarea::placeholder {
   color: #8193a5;
 }
 
+.note-color-picker {
+  min-width: 0;
+  margin: 23px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.note-color-picker legend {
+  margin-bottom: 11px;
+  padding: 0;
+  color: #b4b1c5;
+  font: 10px var(--mono);
+  letter-spacing: 1.35px;
+}
+
+.note-color-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.note-color-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--white);
+  background: rgba(255, 255, 255, .4);
+  font: 11px var(--sans);
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.note-color-option:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.note-color-option input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #b96883;
+}
+
+.note-color-swatch {
+  width: 13px;
+  height: 13px;
+  border: 1px solid rgba(75, 43, 58, .18);
+  border-radius: 50%;
+}
+
+.swatch-rose { background: #efbcc7; }
+.swatch-lilac { background: #d8c2db; }
+.swatch-peach { background: #f2cfb1; }
+.swatch-sage { background: #bdd7bf; }
+.swatch-sky { background: #bfd5ea; }
+.swatch-cream { background: #eddfb8; }
+
+.note-color-option input:checked + .note-color-swatch {
+  box-shadow: 0 0 0 2px var(--surface-raised), 0 0 0 3px var(--accent);
+}
+
 .writing-stats {
   display: flex;
   justify-content: space-between;
@@ -601,11 +667,12 @@ textarea::placeholder {
 
 .note-text {
   min-height: 40px;
-  margin: 22px 0;
+  margin: 18px 0;
   color: var(--note-foreground);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.7;
+  text-align: left;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1150,7 +1217,8 @@ body.light-mode footer a {
   .print-message {
     break-inside: avoid;
     margin: 0 0 18px;
-    padding: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
     border-bottom: 1px solid #ddd;
   }
 
@@ -1166,6 +1234,13 @@ body.light-mode footer a {
     color: #555;
     font-size: 11px;
   }
+
+  .print-message.note-color-rose { background: #f8dfe4; }
+  .print-message.note-color-lilac { background: #eee0f0; }
+  .print-message.note-color-peach { background: #f8e5d6; }
+  .print-message.note-color-sage { background: #deece1; }
+  .print-message.note-color-sky { background: #dde8f4; }
+  .print-message.note-color-cream { background: #f4edda; }
 
   body.printing-message * {
     visibility: hidden !important;
@@ -1355,6 +1430,43 @@ footer a:hover {
   --mood-color: linear-gradient(145deg, #4a5470, #343d59);
 }
 
+.note-card.note-color-rose { --mood-color: linear-gradient(145deg, #694451, #453340); }
+.note-card.note-color-lilac { --mood-color: linear-gradient(145deg, #594765, #38364d); }
+.note-card.note-color-peach { --mood-color: linear-gradient(145deg, #6a503f, #46383b); }
+.note-card.note-color-sage { --mood-color: linear-gradient(145deg, #3d5b50, #2d403e); }
+.note-card.note-color-sky { --mood-color: linear-gradient(145deg, #3c5570, #2c4058); }
+.note-card.note-color-cream { --mood-color: linear-gradient(145deg, #655b45, #423f3a); }
+
+body.light-mode .note-card.note-color-rose {
+  --mood-color: linear-gradient(145deg, #f8dfe4, #fff2ef);
+  --note-foreground: #4b2b3a;
+}
+
+body.light-mode .note-card.note-color-lilac {
+  --mood-color: linear-gradient(145deg, #eee0f0, #fbf1f7);
+  --note-foreground: #4b2b3a;
+}
+
+body.light-mode .note-card.note-color-peach {
+  --mood-color: linear-gradient(145deg, #f8e5d6, #fff6ed);
+  --note-foreground: #4b2b3a;
+}
+
+body.light-mode .note-card.note-color-sage {
+  --mood-color: linear-gradient(145deg, #deece1, #f3f7ec);
+  --note-foreground: #3c4c3e;
+}
+
+body.light-mode .note-card.note-color-sky {
+  --mood-color: linear-gradient(145deg, #dde8f4, #f0f4fa);
+  --note-foreground: #34465b;
+}
+
+body.light-mode .note-card.note-color-cream {
+  --mood-color: linear-gradient(145deg, #f4edda, #fcf8eb);
+  --note-foreground: #514633;
+}
+
 .notes-grid .note-card {
   animation: note-arrive .35s ease-out both;
 }
@@ -1379,6 +1491,11 @@ footer a:hover {
 .note-meta {
   align-items: center;
   color: #d5c5ca;
+}
+
+.note-meta time {
+  white-space: nowrap;
+  text-align: right;
 }
 
 .note-meta>span:first-child {

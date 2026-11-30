@@ -13,6 +13,7 @@ const categories = new Set([
   "Confession", "Crush Confession", "Appreciation", "Compliment",
   "Friendship", "Questions", "Greetings", "Random Thoughts",
 ]);
+const noteColors = new Set(["rose", "lilac", "peach", "sage", "sky", "cream"]);
 const reasons = new Set([
   "Harassment or bullying", "Threat or harmful content", "Personal information", "Other",
 ]);
@@ -82,8 +83,9 @@ Deno.serve(async (request) => {
     if (payload.action === "submit") {
       const message = typeof payload.message === "string" ? payload.message.trim() : "";
       const category = payload.category;
-      if (message.length < 2 || message.length > 500 || !categories.has(category)) {
-        return response({ error: "Enter a message between 2 and 500 characters and choose a valid category." }, 400, corsOrigin);
+      const noteColor = payload.noteColor ?? "rose";
+      if (message.length < 2 || message.length > 500 || !categories.has(category) || !noteColors.has(noteColor)) {
+        return response({ error: "Enter a message between 2 and 500 characters, choose a valid category, and select a note color." }, 400, corsOrigin);
       }
       if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(message)) {
         return response({ error: "The message contains unsupported characters." }, 400, corsOrigin);
@@ -100,6 +102,7 @@ Deno.serve(async (request) => {
       const { error } = await supabase.from("messages").insert({
         message,
         category,
+        note_color: noteColor,
         status: "pending",
       });
       if (error) throw error;
