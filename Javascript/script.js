@@ -411,11 +411,14 @@ $("#adminGrid").addEventListener("click", async (event) => {
     if (action === "approve" || action === "reject") {
       result = await supabase.from("messages").update({ status: action === "approve" ? "approved" : "rejected" }).eq("id", id);
     } else if (action === "delete") {
-      result = await supabase.from("messages").delete().eq("id", id);
+      result = await supabase.from("messages").delete().eq("id", id).select("id").maybeSingle();
     } else if (action === "review-report") {
       result = await supabase.from("reports").update({ status: "reviewed" }).eq("id", id);
     }
     if (result?.error) throw result.error;
+    if (action === "delete" && !result?.data) {
+      throw new Error("The message was not deleted. Check administrator access and refresh the page.");
+    }
     const actionMessage = { approve: "approved", reject: "rejected", delete: "deleted" };
     showToast(action === "review-report" ? "Report marked as reviewed." : `Message ${actionMessage[action]}.`);
     await loadAdminDashboard();
