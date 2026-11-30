@@ -608,6 +608,7 @@ textarea::placeholder {
 
 .note-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding-top: 13px;
   border-top: 1px solid rgba(7, 17, 28, .2);
@@ -1074,6 +1075,41 @@ body.light-mode footer a {
   footer,
   .note-actions {
     display: none !important;
+  }
+
+  body.printing-message * {
+    visibility: hidden !important;
+  }
+
+  body.printing-message .print-target,
+  body.printing-message .print-target * {
+    visibility: visible !important;
+  }
+
+  body.printing-message .print-target {
+    position: fixed !important;
+    top: 18px !important;
+    left: 18px !important;
+    width: calc(100% - 36px) !important;
+    margin: 0 !important;
+    border: 1px solid #bbb !important;
+    color: #111 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body.printing-message .print-target::before {
+    display: none;
+  }
+
+  body.printing-message .print-target .note-meta,
+  body.printing-message .print-target .note-text,
+  body.printing-message .print-target .report-reason,
+  body.printing-message .print-target .report-count,
+  body.printing-message .print-target .status-pill {
+    color: #111 !important;
   }
 
   .shell {

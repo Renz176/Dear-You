@@ -60,11 +60,13 @@ function updateWritingStats() {
 function renderMessageCard(message, admin = false) {
   const date = new Date(message.created_at);
   const dateText = Number.isNaN(date.getTime()) ? "Recently" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const textActions = `<button type="button" data-copy-message>COPY TEXT</button>
+        <button type="button" data-print-message>PRINT</button>`;
   const actions = admin
     ? `<div class="note-actions">${message.status !== "approved" ? `<button type="button" data-action="approve" data-id="${escapeHTML(message.id)}">APPROVE ✓</button>` : ""}
         ${message.status !== "rejected" ? `<button type="button" data-action="reject" data-id="${escapeHTML(message.id)}">REJECT ×</button>` : ""}
-        <button type="button" data-action="delete" data-id="${escapeHTML(message.id)}">DELETE</button></div>`
-    : `<div class="note-actions"><button type="button" data-report="${escapeHTML(message.id)}">REPORT MESSAGE ⚑</button></div>`;
+        <button type="button" data-action="delete" data-id="${escapeHTML(message.id)}">DELETE</button>${textActions}</div>`
+    : `<div class="note-actions">${textActions}<button type="button" data-report="${escapeHTML(message.id)}">REPORT MESSAGE ⚑</button></div>`;
   const body = message.message || "";
   return `<article class="note-card message-card">
     <div class="note-meta"><span><span class="anonymous-avatar" aria-hidden="true">D.</span> ${escapeHTML(message.category || "A thought")}</span><time>${escapeHTML(dateText)}</time></div>
@@ -219,10 +221,52 @@ $("#nextPage").addEventListener("click", () => { currentPage++; loadWall(); });
 $("#featuredMessage").addEventListener("click", () => loadFeatured(false));
 $("#randomMessage").addEventListener("click", () => loadFeatured(true));
 
-document.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-report]");
-  if (!button) return;
-  $("#reportMessageId").value = button.dataset.report;
+document.addEventListener("click", async (event) => {
+  const copyButton = event.target.closest("[data-copy-message]");
+  if (copyButton) {
+    const text = copyButton.closest(".note-card")?.querySelector(".note-text")?.textContent?.trim();
+    if (!text) return showToast("There is no message text to copy.", "error");
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.append(helper);
+        helper.select();
+        const copied = document.execCommand("copy");
+        helper.remove();
+        if (!copied) throw new Error("Copy is not available in this browser.");
+      }
+      showToast("Message copied.");
+    } catch (error) {
+      console.error("Could not copy message:", error);
+      showToast("Could not copy the message. Try selecting its text instead.", "error");
+    }
+    return;
+  }
+
+  const printButton = event.target.closest("[data-print-message]");
+  if (printButton) {
+    const card = printButton.closest(".note-card");
+    if (!card) return;
+    document.querySelectorAll(".print-target").forEach((target) => target.classList.remove("print-target"));
+    card.classList.add("print-target");
+    document.body.classList.add("printing-message");
+    window.addEventListener("afterprint", () => {
+      card.classList.remove("print-target");
+      document.body.classList.remove("printing-message");
+    }, { once: true });
+    window.print();
+    return;
+  }
+
+  const reportButton = event.target.closest("[data-report]");
+  if (!reportButton) return;
+  $("#reportMessageId").value = reportButton.dataset.report;
   $("#reportDialog").showModal();
 });
 $("#cancelReport").addEventListener("click", () => $("#reportDialog").close());
