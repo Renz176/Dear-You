@@ -24,6 +24,7 @@
       <nav class="top-nav" aria-label="Main navigation">
         <a href="#send">SEND A MESSAGE</a>
         <a href="#wall">READ MESSAGES</a>
+        <a href="#letter-hugs">LETTER HUGS</a>
         <a href="#admin">ADMIN</a>
       </nav>
       <div class="top-tools">
@@ -63,6 +64,46 @@
           community
         </p>
       </section>
+
+      <section class="letter-hugs-section" id="letter-hugs">
+        <div class="letter-hugs-hero panel">
+          <p class="eyebrow">A LITTLE KINDNESS, FROM SOMEONE TO SOMEONE</p>
+          <h2>Sometimes, the words we need to hear come from someone we've never met.</h2>
+          <p>Welcome to Letter Hugs, a little corner of the internet where strangers share kind words with one another. Whether you need comfort, encouragement, reassurance, or a reminder that you're not alone, there’s a letter waiting for you.</p>
+        </div>
+        <div class="hug-actions-grid">
+          <article class="hug-action-card panel">
+            <span class="hug-icon" aria-hidden="true">✉</span><p class="eyebrow">OPEN A LETTER HUG</p>
+            <h3>Open a Letter Hug</h3><p>Maybe the words you need today were written by someone who wishes you well. Open a letter and see.</p>
+            <button class="primary-btn" id="openHug" type="button">OPEN A LETTER</button>
+          </article>
+          <article class="hug-action-card panel">
+            <span class="hug-icon" aria-hidden="true">♡</span><p class="eyebrow">SEND SOMEONE A LETTER HUG</p>
+            <h3>Send Someone a Letter Hug</h3><p>Write a short letter filled with kindness, reassurance, hope, or encouragement. Your words could make someone’s day a little brighter.</p>
+            <button class="primary-btn" id="writeHug" type="button">WRITE A LETTER</button>
+          </article>
+        </div>
+        <article id="hugReveal" class="hug-reveal panel" hidden aria-live="polite"></article>
+        <div class="hug-library panel">
+          <div class="section-heading"><div><p class="eyebrow">A COLLECTION OF KIND WORDS</p><h3>Find a letter for this moment.</h3></div><button class="outline-btn" id="showSavedHugs" type="button">SAVED LETTERS</button></div>
+          <div class="hug-library-controls"><input id="hugSearch" type="search" placeholder="Search letters..." aria-label="Search letters"><select id="hugCategory" aria-label="Filter letters by category"><option value="all">All themes</option><option>A Little Comfort</option><option>You Are Loved</option><option>Keep Going</option><option>You're Enough</option><option>A Gentle Reminder</option><option>For Your Heavy Days</option><option>A Little Hope</option><option>Just Because</option></select></div>
+          <div id="hugFeatured" class="hug-featured" hidden></div>
+          <div id="hugGrid" class="hug-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <dialog id="hugEditorDialog" class="hug-editor-dialog">
+        <form id="hugEditorForm">
+          <p class="eyebrow">WRITE A LITTLE KINDNESS</p><h2>Your letter can make a difference.</h2>
+          <label for="hugTitle">LETTER TITLE</label><input id="hugTitle" maxlength="90" required placeholder="A gentle reminder for you">
+          <label for="hugCategoryInput">THEME</label><select id="hugCategoryInput" required><option>A Little Comfort</option><option>You Are Loved</option><option>Keep Going</option><option>You're Enough</option><option>A Gentle Reminder</option><option>For Your Heavy Days</option><option>A Little Hope</option><option>Just Because</option></select>
+          <label for="hugGreeting">OPENING GREETING</label><input id="hugGreeting" maxlength="80" placeholder="Dear friend,">
+          <label for="hugContent">YOUR LETTER</label><textarea id="hugContent" maxlength="2500" minlength="20" required placeholder="Write something kind..."></textarea>
+          <div class="hug-editor-options"><div><label for="hugPaper">PAPER STYLE</label><select id="hugPaper"><option value="classic">Classic white</option><option value="pink">Pastel pink</option><option value="lavender">Lavender</option><option value="cream">Cream vintage</option><option value="sticky">Yellow sticky note</option><option value="grid">Grid notebook</option><option value="lined">Lined notebook</option><option value="floral">Floral</option><option value="minimal">Minimalist</option><option value="parchment">Vintage parchment</option></select></div><div><label for="hugFont">TYPE STYLE</label><select id="hugFont"><option value="handwritten">Handwritten</option><option value="serif">Elegant serif</option><option value="rounded">Soft rounded</option><option value="sans">Minimal sans-serif</option></select></div><div><label for="hugAlignment">TEXT ALIGNMENT</label><select id="hugAlignment"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></div><div><label for="hugFontSize">TEXT SIZE</label><select id="hugFontSize"><option value="medium">Medium</option><option value="small">Small</option><option value="large">Large</option></select></div><div><label for="hugDecoration">DECORATION</label><select id="hugDecoration"><option value="♡">Little heart</option><option value="✦">Stars</option><option value="❀">Flowers</option><option value="🦋">Butterfly</option><option value="✿">Doodles</option><option value="none">No decoration</option></select></div><div><label for="hugSignature">CLOSING / SIGNATURE</label><input id="hugSignature" maxlength="80" placeholder="Someone who believes in you"></div></div>
+          <p class="privacy-hint">Letters are anonymous and reviewed before they can be shared. Please don’t include names, contact details, or private information.</p>
+          <div class="dialog-actions"><button class="outline-btn" id="cancelHugEditor" type="button">CANCEL</button><button class="outline-btn" id="previewHug" type="button">PREVIEW</button><button class="primary-btn" type="submit">SEND ANONYMOUSLY</button></div><div id="hugEditorPreview" hidden></div>
+        </form>
+      </dialog>
 
       <section class="composer panel" id="send">
         <div class="section-heading">
@@ -364,6 +405,7 @@
               <option value="approved">Uploaded / approved messages</option>
               <option value="rejected">Rejected messages</option>
               <option value="reports">Reports</option>
+              <option value="letters-pending">Pending Letter Hugs</option><option value="letters-approved">Approved Letter Hugs</option><option value="letters-rejected">Rejected Letter Hugs</option>
             </select>
             <label class="sr-only" for="adminSearch"
               >Search moderation queue</label
@@ -378,6 +420,7 @@
             >
             <select id="adminCategory" aria-label="Filter by category">
               <option value="all">All categories</option>
+              <option>A Little Comfort</option><option>You Are Loved</option><option>Keep Going</option><option>You're Enough</option><option>A Gentle Reminder</option><option>For Your Heavy Days</option><option>A Little Hope</option><option>Just Because</option>
               <option>Confession</option>
               <option>Crush Confession</option>
               <option>Appreciation</option>
@@ -416,6 +459,7 @@
       </form>
     </dialog>
     <section id="printCollection" class="print-collection" hidden aria-hidden="true"></section>
+    <section id="hugPrint" class="hug-print" hidden aria-hidden="true"></section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="confetti" class="confetti" aria-hidden="true"></div>
 

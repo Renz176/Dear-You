@@ -26,6 +26,25 @@ let wallChannel;
 let adminChannel;
 let toastTimer;
 let adminUser = null;
+const starterHugs = [
+  ["For the days that feel too long", "For Your Heavy Days", "You don't have to solve everything today. Choose one small thing you can do, then let that be enough for now. A hard day is something you're going through; it doesn't define who you are."],
+  ["A note for when you feel alone", "You Are Loved", "Even when the room is quiet and your phone is silent, your place in the world is real. There are people you have yet to meet who will be glad you are here. Until then, I hope this little note keeps you company."],
+  ["You are allowed to begin again", "A Little Comfort", "A rough moment doesn't change the good things about you. Take a breath, get a little water, and start again from wherever you are. You don't need a perfect plan to take one gentle next step."],
+  ["For the quiet doubters", "You're Enough", "You don't have to be the best, loudest, or most certain person in the room to belong there. Your way of noticing, caring, and trying matters. You are enough while you are still figuring things out."],
+  ["A little room to breathe", "For Your Heavy Days", "If everything feels like too much, it's okay to pause. Pick the next kind thing you can do for yourself, even if it is small. You can take life one manageable piece at a time."],
+  ["Someone is cheering for you", "Keep Going", "The effort no one sees still counts. Every time you try again, ask for help, or keep a promise to yourself, you are building confidence in yourself. I hope you give yourself credit for getting this far."],
+  ["A future with room for surprises", "A Little Hope", "You don't have to know how everything will turn out. Plans can change, and good things can arrive from directions you didn't expect. For today, it's enough to stay curious about what comes next."],
+  ["Just because you deserve kindness", "Just Because", "You don't need a special reason to deserve a kind word. So here's one: the world is better with your laugh, your ideas, and the way you see things. I hope something makes you smile today."],
+  ["When you wish someone understood", "A Gentle Reminder", "It can feel frustrating when the words don't come out quite right. Your feelings still count, even if someone else doesn't understand them yet. Keep looking for people who listen with care."],
+  ["For the person missing someone", "A Little Comfort", "Missing someone is one way love keeps showing up. You can carry the good memories and still make space for new moments. I hope you find a small comfort in something familiar today."],
+  ["You don't have to earn your rest", "You're Enough", "Rest is part of being human, not a prize for finishing every task. Taking a break doesn't cancel your effort. I hope you let yourself put something down for a little while."],
+  ["A reminder that you matter", "You Are Loved", "Your value isn't decided by how useful you were today or how many things you got done. You matter on the ordinary days, the messy days, and the days when all you managed was showing up."],
+  ["For a day that didn't go to plan", "A Little Comfort", "Some days don't go to plan. You can feel disappointed and still treat yourself gently. Tomorrow is another page, and you don't need to write it all tonight."],
+  ["Keep your own pace", "Keep Going", "Someone else's timeline cannot tell you what yours should be. Your progress can be quiet, uneven, and still real. Keep choosing the next step that feels right for you."],
+];
+let hugLetters = starterHugs.map(([title, category, content], index) => ({ id: `starter-${index}`, title, category, content, signature: "Someone who wishes you well", paper_style: "cream", font_style: "serif", decoration: { greeting: "Dear friend,", symbol: "♡" }, created_at: new Date(Date.now() - index * 3600000).toISOString(), starter: true }));
+let activeHug = null;
+let showOnlySavedHugs = false;
 
 const $ = (selector) => document.querySelector(selector);
 const messageForm = $("#messageForm");
@@ -37,6 +56,64 @@ function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
   })[character]);
+}
+
+function hugPaperClass(letter) { return `paper-${/^(classic|pink|lavender|cream|sticky|grid|lined|floral|minimal|parchment)$/.test(letter.paper_style) ? letter.paper_style : "cream"} font-${/^(handwritten|serif|rounded|sans)$/.test(letter.font_style) ? letter.font_style : "serif"}`; }
+function hugLayoutClass(letter) { const alignment = /^(left|center|right)$/.test(letter.decoration?.alignment) ? letter.decoration.alignment : "left"; const size = /^(small|medium|large)$/.test(letter.decoration?.font_size) ? letter.decoration.font_size : "medium"; return `align-${alignment} text-${size}`; }
+function hugDecor(letter) { return letter.decoration?.symbol && letter.decoration.symbol !== "none" ? letter.decoration.symbol : ""; }
+function letterMarkup(letter) {
+  return `<article class="hug-paper ${hugPaperClass(letter)} ${hugLayoutClass(letter)}"><div class="hug-paper-decoration" aria-hidden="true">${escapeHTML(hugDecor(letter))}</div><p class="hug-greeting">${escapeHTML(letter.decoration?.greeting || "Dear friend,")}</p><h3>${escapeHTML(letter.title)}</h3><div class="hug-letter-content">${escapeHTML(letter.content).replace(/\n/g, "<br>")}</div><p class="hug-signature">${escapeHTML(letter.signature || "Someone who wishes you well")}</p></article>`;
+}
+function savedHugIds() { try { return JSON.parse(localStorage.getItem("dear-you-saved-hugs") || "[]"); } catch { return []; } }
+function hugShareText(letter) { return `${letter.title}\n\n${letter.content}\n\n— ${letter.signature || "Someone who wishes you well"}\n\nA Letter Hug from Dear You`; }
+function printHug(letter, sticky = false) {
+  const root = $("#hugPrint");
+  const selectedSize = $(sticky ? "#hugStickySize" : "#hugPrintSize")?.value || (sticky ? "3in" : "a4");
+  const size = sticky ? (/^(3in|4in|5in)$/.test(selectedSize) ? selectedSize : "3in") : (/^(a4|letter)$/.test(selectedSize) ? selectedSize : "a4");
+  const orientation = $("#hugPrintOrientation")?.value || "portrait";
+  root.className = `hug-print ${sticky ? "print-sticky" : "print-letter"} ${hugPaperClass(letter)}`;
+  root.dataset.size = sticky ? size : "letter";
+  root.dataset.orientation = orientation;
+  const noteScale = size === "3in" ? 100 : size === "4in" ? 160 : 220;
+  const printFontSize = sticky ? Math.max(9, 14 - Math.floor(letter.content.length / noteScale)) : 16;
+  root.style.setProperty("--hug-print-font", `${printFontSize}px`);
+  root.innerHTML = letterMarkup(letter);
+  root.hidden = false;
+  document.body.classList.add("printing-hug");
+  const printStyle = document.createElement("style");
+  printStyle.id = "activeHugPrintStyle";
+  const pageSize = { "3in": "3in 3in", "4in": "4in 4in", "5in": "5in 5in", a4: `A4 ${orientation}`, letter: `Letter ${orientation}` }[size];
+  printStyle.textContent = `@page { size: ${pageSize}; margin: ${sticky ? "0.12in" : "0.55in"}; }`;
+  document.head.append(printStyle);
+  window.addEventListener("afterprint", () => { document.body.classList.remove("printing-hug"); root.hidden = true; root.replaceChildren(); root.style.removeProperty("--hug-print-font"); printStyle.remove(); }, { once: true });
+  window.print();
+}
+function renderHugGrid() {
+  const search = $("#hugSearch").value.trim().toLocaleLowerCase();
+  const category = $("#hugCategory").value;
+  const saved = savedHugIds();
+  const rows = hugLetters.filter((letter) => (!showOnlySavedHugs || saved.includes(letter.id)) && (category === "all" || letter.category === category) && (!search || `${letter.title} ${letter.content} ${letter.category}`.toLocaleLowerCase().includes(search)));
+  const featured = hugLetters.find((letter) => letter.is_featured);
+  const featuredRoot = $("#hugFeatured");
+  featuredRoot.hidden = showOnlySavedHugs || !featured;
+  featuredRoot.innerHTML = featured ? `<p class="eyebrow">FEATURED LETTER</p>${letterMarkup(featured)}<button class="outline-btn" type="button" data-featured-open="${escapeHTML(featured.id)}">OPEN FEATURED LETTER</button>` : "";
+  $("#showSavedHugs").textContent = showOnlySavedHugs ? "ALL LETTERS" : "SAVED LETTERS";
+  $("#hugGrid").innerHTML = rows.length ? rows.map((letter) => `<article class="hug-grid-card ${hugPaperClass(letter)}"><span class="hug-card-theme">${escapeHTML(letter.category)}</span><h4>${escapeHTML(letter.title)}</h4><p>${escapeHTML(letter.content.slice(0, 145))}${letter.content.length > 145 ? "…" : ""}</p><div class="hug-card-actions"><button type="button" data-hug-open="${escapeHTML(letter.id)}">OPEN</button><button type="button" data-hug-save="${escapeHTML(letter.id)}">${saved.includes(letter.id) ? "SAVED ♥" : "SAVE ♡"}</button><button type="button" data-hug-print="${escapeHTML(letter.id)}">PRINT</button></div></article>`).join("") : `<div class="empty-state"><h3>${showOnlySavedHugs ? "No saved letters yet" : "No letters found"}</h3><p>Try another search or theme.</p></div>`;
+}
+function revealHug(letter) {
+  activeHug = letter;
+  const saved = savedHugIds().includes(letter.id);
+  $("#hugReveal").innerHTML = `<div class="hug-open-envelope" aria-hidden="true">✉</div><p class="eyebrow">THIS LETTER FOUND YOU FOR A REASON</p>${letterMarkup(letter)}<div class="hug-reveal-actions"><button class="outline-btn" id="anotherHug" type="button">GIVE ME ANOTHER LETTER</button><button class="outline-btn" id="saveActiveHug" type="button">${saved ? "SAVED ♥" : "SAVE THIS LETTER ♡"}</button><button class="outline-btn" id="shareActiveHug" type="button">SHARE</button><label>LETTER SIZE <select id="hugPrintSize"><option value="a4">A4</option><option value="letter">US Letter</option></select></label><label>STICKY NOTE SIZE <select id="hugStickySize"><option value="3in">3 × 3 in</option><option value="4in">4 × 4 in</option><option value="5in">5 × 5 in</option></select></label><label>ORIENTATION <select id="hugPrintOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><button class="outline-btn" id="printHugLetter" type="button">PRINT LETTER</button><button class="outline-btn" id="printHugSticky" type="button">PRINT STICKY NOTE</button></div>`;
+  $("#hugReveal").hidden = false;
+  $("#hugReveal").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+async function loadApprovedHugs() {
+  if (supabase) {
+    const { data, error } = await supabase.from("letter_hugs").select("id,title,content,category,paper_style,font_style,decoration,signature,created_at,is_featured").eq("status", "approved").order("is_featured", { ascending: false }).order("created_at", { ascending: false }).limit(100);
+    if (error) { console.warn("Approved Letter Hugs could not load:", error); showToast("Community letters couldn't load, but you can still read the comforting notes.", "error"); }
+    else if (data) hugLetters = [...data, ...starterHugs.map(([title, category, content], index) => ({ id: `starter-${index}`, title, category, content, signature: "Someone who wishes you well", paper_style: "cream", font_style: "serif", decoration: { greeting: "Dear friend,", symbol: "♡" }, created_at: new Date(Date.now() - index * 3600000).toISOString(), starter: true }))];
+  }
+  renderHugGrid();
 }
 
 function showToast(message, type = "success") {
@@ -421,6 +498,7 @@ function subscribeAdminRealtime() {
   adminChannel = supabase.channel("admin-moderation-updates")
     .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, loadAdminDashboard)
     .on("postgres_changes", { event: "*", schema: "public", table: "reports" }, loadAdminDashboard)
+    .on("postgres_changes", { event: "*", schema: "public", table: "letter_hugs" }, loadAdminDashboard)
     .subscribe();
 }
 
@@ -501,6 +579,17 @@ async function loadAdminQueue() {
   const search = $("#adminSearch").value.trim();
   const grid = $("#adminGrid");
   try {
+    if (status.startsWith("letters-")) {
+      const letterStatus = status.slice("letters-".length);
+      let letterQuery = supabase.from("letter_hugs").select("id,title,content,category,paper_style,font_style,decoration,signature,created_at,status,is_featured").eq("status", letterStatus).order("created_at", { ascending: false }).limit(100);
+      if (category !== "all") letterQuery = letterQuery.eq("category", category);
+      const { data: letterRows, error: letterError } = await letterQuery;
+      if (letterError) throw letterError;
+      const filteredLetters = (letterRows || []).filter((letter) => !search || `${letter.title} ${letter.content}`.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
+      if (!filteredLetters.length) return showEmpty(grid, "No matching letters", `There are no ${letterStatus} Letter Hugs matching these filters.`);
+      grid.innerHTML = filteredLetters.map((letter) => `<article class="hug-admin-card">${letterMarkup(letter)}<div class="note-actions"><button type="button" data-letter-action="approve" data-id="${escapeHTML(letter.id)}">APPROVE</button><button type="button" data-letter-action="reject" data-id="${escapeHTML(letter.id)}">REJECT</button>${letter.status === "approved" ? `<button type="button" data-letter-action="feature" data-id="${escapeHTML(letter.id)}">${letter.is_featured ? "UNFEATURE" : "FEATURE"}</button>` : ""}<button type="button" data-letter-action="delete" data-id="${escapeHTML(letter.id)}">DELETE</button></div></article>`).join("");
+      return;
+    }
     if (status === "reports") {
       let reportQuery = supabase.from("reports")
         .select("id,message_id,reason,created_at,status")
@@ -552,6 +641,107 @@ async function loadAdminQueue() {
   }
 }
 
+$("#openHug").addEventListener("click", () => {
+  if (!hugLetters.length) return showToast("No letters are available right now. Please try again soon.", "error");
+  let seen = [];
+  try { seen = JSON.parse(sessionStorage.getItem("dear-you-hugs-seen") || "[]"); } catch { seen = []; }
+  let options = hugLetters.filter((letter) => !seen.includes(letter.id));
+  if (!options.length) { options = hugLetters; seen = []; }
+  const letter = options[Math.floor(Math.random() * options.length)];
+  seen.push(letter.id);
+  try { sessionStorage.setItem("dear-you-hugs-seen", JSON.stringify(seen)); } catch { /* private browsing may disable storage */ }
+  revealHug(letter);
+});
+$("#writeHug").addEventListener("click", () => $("#hugEditorDialog").showModal());
+$("#cancelHugEditor").addEventListener("click", () => $("#hugEditorDialog").close());
+$("#showSavedHugs").addEventListener("click", () => { showOnlySavedHugs = !showOnlySavedHugs; renderHugGrid(); });
+$("#hugSearch").addEventListener("input", renderHugGrid);
+$("#hugCategory").addEventListener("change", renderHugGrid);
+$("#hugGrid").addEventListener("click", async (event) => {
+  const open = event.target.closest("[data-hug-open]");
+  const save = event.target.closest("[data-hug-save]");
+  const print = event.target.closest("[data-hug-print]");
+  const letter = hugLetters.find((item) => item.id === (open?.dataset.hugOpen || save?.dataset.hugSave || print?.dataset.hugPrint));
+  if (!letter) return;
+  if (open) return revealHug(letter);
+  if (print) return printHug(letter, false);
+  const ids = savedHugIds();
+  const next = ids.includes(letter.id) ? ids.filter((id) => id !== letter.id) : [...ids, letter.id];
+  localStorage.setItem("dear-you-saved-hugs", JSON.stringify(next));
+  renderHugGrid();
+  if (activeHug?.id === letter.id) $("#saveActiveHug").textContent = next.includes(letter.id) ? "SAVED ♥" : "SAVE THIS LETTER ♡";
+  showToast(next.includes(letter.id) ? "Letter saved on this device." : "Letter removed from saved letters.");
+});
+$("#hugFeatured").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-featured-open]");
+  const letter = hugLetters.find((item) => item.id === button?.dataset.featuredOpen);
+  if (letter) revealHug(letter);
+});
+$("#hugReveal").addEventListener("click", async (event) => {
+  if (event.target.closest("#anotherHug")) return $("#openHug").click();
+  if (event.target.closest("#saveActiveHug")) {
+    const ids = savedHugIds();
+    const next = ids.includes(activeHug.id) ? ids.filter((id) => id !== activeHug.id) : [...ids, activeHug.id];
+    try { localStorage.setItem("dear-you-saved-hugs", JSON.stringify(next)); } catch { showToast("Saving is unavailable in this browser.", "error"); return; }
+    event.target.closest("button").textContent = next.includes(activeHug.id) ? "SAVED ♥" : "SAVE THIS LETTER ♡";
+    renderHugGrid();
+    showToast(next.includes(activeHug.id) ? "Letter saved on this device." : "Letter removed from saved letters.");
+  }
+  if (event.target.closest("#shareActiveHug")) {
+    try { if (navigator.share) await navigator.share({ title: activeHug.title, text: hugShareText(activeHug) }); else { await navigator.clipboard.writeText(hugShareText(activeHug)); showToast("Letter copied so you can share it."); } } catch (error) { if (error.name !== "AbortError") showToast("Could not share this letter.", "error"); }
+  }
+  if (event.target.closest("#printHugLetter")) printHug(activeHug, false);
+  if (event.target.closest("#printHugSticky")) printHug(activeHug, true);
+});
+$("#previewHug").addEventListener("click", () => {
+  const letter = { title: $("#hugTitle").value || "Your letter title", content: $("#hugContent").value || "Your letter will appear here.", signature: $("#hugSignature").value, paper_style: $("#hugPaper").value, font_style: $("#hugFont").value, decoration: { greeting: $("#hugGreeting").value || "Dear friend,", symbol: $("#hugDecoration").value, alignment: $("#hugAlignment").value, font_size: $("#hugFontSize").value } };
+  const preview = $("#hugEditorPreview"); preview.innerHTML = `<p class="eyebrow">PREVIEW</p>${letterMarkup(letter)}`; preview.hidden = false;
+});
+$("#hugEditorForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabase) return showToast("Letter sending is unavailable until Supabase is connected.", "error");
+  const button = event.currentTarget.querySelector("button[type=submit]");
+  setLoading(button, true, "SENDING...");
+  try {
+    const payload = { title: $("#hugTitle").value.trim(), content: $("#hugContent").value.trim(), category: $("#hugCategoryInput").value, paper_style: $("#hugPaper").value, font_style: $("#hugFont").value, decoration: { greeting: $("#hugGreeting").value.trim(), symbol: $("#hugDecoration").value, alignment: $("#hugAlignment").value, font_size: $("#hugFontSize").value }, signature: $("#hugSignature").value.trim(), status: "pending" };
+    const { error } = await supabase.functions.invoke("message-gateway", {
+      body: { action: "submit-letter", title: payload.title, content: payload.content, category: payload.category, paperStyle: payload.paper_style, fontStyle: payload.font_style, signature: payload.signature, decoration: payload.decoration },
+    });
+    if (error) {
+      const detail = error.context?.json ? await error.context.json().catch(() => null) : null;
+      throw new Error(detail?.error || error.message || "Letter submission failed.");
+    }
+    event.currentTarget.reset(); $("#hugEditorPreview").hidden = true; $("#hugEditorDialog").close();
+    showToast("Your Letter Hug was sent anonymously and is waiting for review.");
+    celebrate();
+  } catch (error) { console.error("Letter Hug submission failed:", error); showToast(error.message || "Your letter could not be sent. Please try again.", "error"); }
+  finally { setLoading(button, false); }
+});
+$("#adminGrid").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-letter-action]");
+  if (!button || !adminUser) return;
+  const action = button.dataset.letterAction;
+  if (action === "delete" && !window.confirm("Permanently delete this letter? This cannot be undone.")) return;
+  setLoading(button, true, "UPDATING...");
+  try {
+    let result;
+    if (action === "delete") result = await supabase.from("letter_hugs").delete().eq("id", button.dataset.id);
+    else if (action === "feature") {
+      const { data: existing, error } = await supabase.from("letter_hugs").select("is_featured").eq("id", button.dataset.id).single();
+      if (error) throw error;
+      if (!existing.is_featured) {
+        const { error: clearError } = await supabase.from("letter_hugs").update({ is_featured: false }).eq("is_featured", true);
+        if (clearError) throw clearError;
+      }
+      result = await supabase.from("letter_hugs").update({ is_featured: !existing.is_featured }).eq("id", button.dataset.id);
+    } else result = await supabase.from("letter_hugs").update({ status: action === "approve" ? "approved" : "rejected" }).eq("id", button.dataset.id);
+    if (result.error) throw result.error;
+    const actionMessage = { approve: "approved", reject: "rejected", delete: "deleted" }[action];
+    showToast(action === "feature" ? "Featured letter updated." : `Letter ${actionMessage}.`);
+    await loadAdminDashboard();
+  } catch (error) { showToast(error.message || "Could not update this letter.", "error"); setLoading(button, false); }
+});
+
 $("#adminQueue").addEventListener("change", loadAdminQueue);
 $("#adminCategory").addEventListener("change", loadAdminQueue);
 $("#adminSearch").addEventListener("input", () => {
@@ -592,6 +782,7 @@ async function connectRealtime() {
   if (!supabase) return;
   wallChannel = supabase.channel("public-approved-messages")
     .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => loadWall())
+    .on("postgres_changes", { event: "*", schema: "public", table: "letter_hugs" }, () => loadApprovedHugs())
     .subscribe((status) => {
       if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
         console.error("Public realtime subscription status:", status);
@@ -658,5 +849,6 @@ $("#shareSite").addEventListener("click", async () => {
 
 updateWritingStats();
 loadWall();
+loadApprovedHugs();
 connectRealtime();
 if (supabase) loadFeatured(false);

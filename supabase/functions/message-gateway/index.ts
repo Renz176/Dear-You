@@ -23,6 +23,13 @@ const noteDecorations = new Set([
 const reasons = new Set([
   "Harassment or bullying", "Threat or harmful content", "Personal information", "Other",
 ]);
+const hugCategories = new Set([
+  "A Little Comfort", "You Are Loved", "Keep Going", "You're Enough",
+  "A Gentle Reminder", "For Your Heavy Days", "A Little Hope", "Just Because",
+]);
+const hugPapers = new Set(["classic", "pink", "lavender", "cream", "sticky", "grid", "lined", "floral", "minimal", "parchment"]);
+const hugFonts = new Set(["handwritten", "serif", "rounded", "sans"]);
+const hugDecorations = new Set(["♡", "✦", "❀", "🦋", "✿", "none"]);
 
 function response(body: Record<string, unknown>, status: number, origin: string) {
   return new Response(JSON.stringify(body), {
@@ -118,6 +125,43 @@ Deno.serve(async (request) => {
         note_alignment: noteAlignment,
         note_decoration: noteDecoration,
         status: "pending",
+      });
+      if (error) throw error;
+      return response({ success: true }, 201, corsOrigin);
+    }
+
+    if (payload.action === "submit-letter") {
+      const title = typeof payload.title === "string" ? payload.title.trim() : "";
+      const content = typeof payload.content === "string" ? payload.content.trim() : "";
+      const category = typeof payload.category === "string" ? payload.category : "";
+      const paperStyle = typeof payload.paperStyle === "string" ? payload.paperStyle : "";
+      const fontStyle = typeof payload.fontStyle === "string" ? payload.fontStyle : "";
+      const signature = typeof payload.signature === "string" ? payload.signature.trim() : "";
+      const decoration = payload.decoration && typeof payload.decoration === "object" && !Array.isArray(payload.decoration) ? payload.decoration : {};
+      const greeting = typeof decoration.greeting === "string" ? decoration.greeting.trim() : "";
+      const symbol = typeof decoration.symbol === "string" ? decoration.symbol : "none";
+      const alignment = typeof decoration.alignment === "string" ? decoration.alignment : "left";
+      const fontSize = typeof decoration.font_size === "string" ? decoration.font_size : "medium";
+      if (title.length < 1 || title.length > 90 || content.length < 20 || content.length > 2500
+        || signature.length > 80 || greeting.length > 80 || !hugCategories.has(category)
+        || !hugPapers.has(paperStyle) || !hugFonts.has(fontStyle) || !hugDecorations.has(symbol)
+        || !["left", "center", "right"].includes(alignment) || !["small", "medium", "large"].includes(fontSize)) {
+        return response({ error: "Check the letter text and choose valid design options." }, 400, corsOrigin);
+      }
+      const textToCheck = `${title}\n${content}\n${signature}`;
+      if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(textToCheck)) {
+        return response({ error: "The letter contains unsupported characters." }, 400, corsOrigin);
+      }
+      if (/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(textToCheck)
+        || /(?:\+?\d[\s().-]*){8,}/.test(textToCheck)) {
+        return response({ error: "Please remove email addresses or phone numbers before sending." }, 400, corsOrigin);
+      }
+      const contentHash = await hash(`letter:${category}\n${title.toLocaleLowerCase()}\n${content.toLocaleLowerCase()}`);
+      const limitError = await limitRequest(fingerprint, "submit", contentHash, 4);
+      if (limitError) return response({ error: limitError }, 429, corsOrigin);
+      const { error } = await supabase.from("letter_hugs").insert({
+        title, content, category, paper_style: paperStyle, font_style: fontStyle,
+        decoration: { greeting, symbol, alignment, font_size: fontSize }, signature, status: "pending",
       });
       if (error) throw error;
       return response({ success: true }, 201, corsOrigin);

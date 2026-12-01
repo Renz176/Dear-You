@@ -27,13 +27,13 @@ supabase link --project-ref YOUR-PROJECT-REF
 supabase db push --remote
 ```
 
-The migrations create `messages`, `reports`, `admin_profiles`, and the private `abuse_events` rate-limit table. Messages store a validated note color, writing style (`classic`, `handwritten`, or `typewriter`), text alignment (`left`, `center`, or `right`), and decoration (`none` plus twelve small symbols) chosen in the composer. The migrations enable RLS, restrict public message reads to approved messages, protect moderation and report data, and add the tables to Supabase Realtime.
+The migrations create `messages`, `reports`, `admin_profiles`, the private `abuse_events` rate-limit table, and `letter_hugs`. Letter Hugs store the letter text and its paper, font, decoration, theme, review status, and featured setting. Public reads are limited to approved letters; submissions go through the server-side gateway; administrators use the existing `admin_profiles` role to review, approve, reject, delete, and feature letters. The migrations enable RLS and add the public letter table to Supabase Realtime.
 
 If applying through the dashboard instead, paste and run `supabase/migrations/20261201000000_dear_you.sql` in the SQL Editor.
 
 ## 3. Deploy the secure message gateway
 
-The `message-gateway` Edge Function is the only public path for creating messages and reports. It validates content, rejects email addresses and phone-number-like strings, hashes the client IP for short-lived rate limiting, prevents repeat submissions, and inserts pending messages using its server-side key.
+The `message-gateway` Edge Function is the only public path for creating messages, reports, and Letter Hugs. It validates content and design options, rejects email addresses and phone-number-like strings in submissions, hashes the client IP for short-lived rate limiting, prevents repeat submissions, and inserts pending content using its server-side key.
 
 ```sh
 supabase secrets set ALLOWED_ORIGIN=https://YOUR-PUBLIC-SITE.example
@@ -74,6 +74,9 @@ Open `http://localhost:4173`. Deploy the project folder while preserving its lay
 - As a public visitor, confirm the wall and approved-message count do not include pending or rejected rows.
 - Sign in as a provisioned admin, approve a message, and confirm the wall updates through Realtime.
 - Reject a message and verify it is no longer public.
+- Submit a Letter Hug and verify it is stored as pending and is not publicly readable.
+- As an admin, review a letter design, approve it, then confirm it appears in the Letter Hugs collection; also check reject, delete, and featured-letter controls.
+- Print a letter on A4 and US Letter, and print sticky notes at 3 × 3, 4 × 4, and 5 × 5 inches.
 - Report an approved message, confirm it appears in the admin report queue, and mark it reviewed.
 - Test unauthorized users against the `messages`, `reports`, and `admin_profiles` tables using the Supabase API; RLS must deny moderation access.
 - Test the website on a narrow phone viewport and ensure the message form, wall controls, and moderation panel remain usable.
