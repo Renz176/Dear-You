@@ -957,6 +957,9 @@ footer {
 .hug-grid-card { display: flex; flex-direction: column; min-height: 230px; padding: 18px; border-radius: 13px; color: #493541; box-shadow: 0 8px 22px #513a3510; }
 .hug-grid-card.paper-pink,.paper-pink { background-color: #ffe8ed; }
 .hug-grid-card.paper-lavender,.paper-lavender { background-color: #f0eafa; }
+.paper-baby-blue { background-color: #e8f2fb; }
+.paper-mint { background-color: #e5f1e8; }
+.paper-peach { background-color: #fbe8dc; }
 .hug-grid-card.paper-cream,.paper-cream { background-color: #fff6e7; }
 .hug-grid-card.paper-sticky,.paper-sticky { background-color: #fff4a8; }
 .hug-grid-card.paper-grid,.paper-grid { background-color: #f7f8ff; background-image: linear-gradient(#9ba9d326 1px,transparent 1px),linear-gradient(90deg,#9ba9d326 1px,transparent 1px); background-size: 18px 18px; }
@@ -988,7 +991,7 @@ footer {
 .hug-paper.align-right .hug-letter-content { text-align: right; }
 .hug-paper.text-small .hug-letter-content { font-size: .88em; }
 .hug-paper.text-large .hug-letter-content { font-size: 1.2em; }
-.hug-print .hug-letter-content { font-size: var(--hug-print-font, 1em); line-height: 1.55; }
+.hug-print .hug-paper .hug-letter-content,.hug-print-preview .hug-paper .hug-letter-content { font-size: var(--hug-print-font, 1em); line-height: 1.55; }
 .hug-signature { margin: 24px 0 0; color: #87556a; font-style: italic; text-align: right; }
 .hug-reveal-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 9px; margin-top: 18px; }
 .hug-reveal-actions label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font: 9px var(--mono); }
@@ -2213,6 +2216,34 @@ body.light-mode .hug-featured { border-color: var(--hug-card-border); background
 .hug-search-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .hug-search-button:hover { background: var(--hug-search-button-hover); }
 .hug-search-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hug-print-customizer { margin-top: 24px; padding: clamp(16px,3vw,24px); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.hug-print-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.hug-print-heading .eyebrow { margin-bottom: 5px; }
+.hug-print-heading h3 { margin: 0; color: var(--white); font: 23px 'Playfair Display',Georgia,serif; }
+.hug-print-heading > label,.hug-print-options > label:not(.hug-print-check) { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font: 9px var(--mono); letter-spacing: .45px; }
+.hug-print-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.hug-print-options select,.hug-print-heading select { width: 100%; min-width: 0; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--white); background: var(--surface-raised); font: 12px var(--sans); }
+.hug-print-options .hug-print-check { display: flex; align-items: center; gap: 9px; min-height: 40px; color: var(--muted); font: 12px var(--sans); }
+.hug-print-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.hug-print-preview-heading { display: flex; justify-content: space-between; gap: 10px; margin: 20px 0 9px; color: var(--muted); font: 9px var(--mono); letter-spacing: .55px; }
+.hug-print-preview { display: flex; justify-content: center; align-items: flex-start; max-height: 440px; overflow: auto; padding: 14px; border: 1px dashed var(--line-bright); border-radius: 10px; background: var(--surface-raised); }
+.hug-print-preview.preview-letter { width: min(100%,300px); aspect-ratio: 210 / 297; margin-inline: auto; }
+.hug-print-preview.preview-letter[data-size="letter"][data-orientation="portrait"] { aspect-ratio: 8.5 / 11; }
+.hug-print-preview.preview-letter[data-orientation="landscape"] { aspect-ratio: 297 / 210; }
+.hug-print-preview.preview-letter[data-size="letter"][data-orientation="landscape"] { aspect-ratio: 11 / 8.5; }
+.hug-print-preview.preview-sticky { width: min(100%,320px); aspect-ratio: 1; margin-inline: auto; }
+.hug-print-preview .hug-paper { width: 100%; height: 100%; min-height: 0; max-width: none; margin: 0; padding: 8%; overflow: auto; border-radius: 3px; box-shadow: 0 5px 15px rgba(20,20,35,.12); animation: none; }
+.hug-print-preview .hug-paper h3 { margin: 5px 0 10px; font-size: clamp(15px,2.5vw,21px); }
+.hug-print-preview .hug-greeting,.hug-print-preview .hug-signature { margin-block: 8px; font-size: .9em; }
+.hug-print-preview .hug-paper .hug-letter-content { line-height: 1.45; }
+.hug-print-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.hug-print-buttons .primary-btn,.hug-print-buttons .outline-btn { width: auto; }
+@media (max-width: 520px) {
+  .hug-print-heading { align-items: stretch; flex-direction: column; }
+  .hug-print-options { grid-template-columns: 1fr; }
+  .hug-print-buttons { flex-direction: column; }
+  .hug-print-buttons .primary-btn,.hug-print-buttons .outline-btn { width: 100%; }
+}
 .hug-grid-card { color: var(--hug-card-text); }
 .hug-grid-card.paper-pink { background-color: var(--hug-card-rose); }
 .hug-grid-card.paper-lavender { background-color: var(--hug-card-lavender); }

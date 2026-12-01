@@ -58,26 +58,72 @@ function escapeHTML(value) {
   })[character]);
 }
 
-function hugPaperClass(letter) { return `paper-${/^(classic|pink|lavender|cream|sticky|grid|lined|floral|minimal|parchment)$/.test(letter.paper_style) ? letter.paper_style : "cream"} font-${/^(handwritten|serif|rounded|sans)$/.test(letter.font_style) ? letter.font_style : "serif"}`; }
+function hugPaperClass(letter) { return `paper-${/^(classic|pink|lavender|cream|sticky|grid|lined|floral|minimal|parchment|baby-blue|mint|peach)$/.test(letter.paper_style) ? letter.paper_style : "cream"} font-${/^(handwritten|serif|rounded|sans)$/.test(letter.font_style) ? letter.font_style : "serif"}`; }
 function hugLayoutClass(letter) { const alignment = /^(left|center|right)$/.test(letter.decoration?.alignment) ? letter.decoration.alignment : "left"; const size = /^(small|medium|large)$/.test(letter.decoration?.font_size) ? letter.decoration.font_size : "medium"; return `align-${alignment} text-${size}`; }
 function hugDecor(letter) { return letter.decoration?.symbol && letter.decoration.symbol !== "none" ? letter.decoration.symbol : ""; }
 function letterMarkup(letter) {
-  return `<article class="hug-paper ${hugPaperClass(letter)} ${hugLayoutClass(letter)}"><div class="hug-paper-decoration" aria-hidden="true">${escapeHTML(hugDecor(letter))}</div><p class="hug-greeting">${escapeHTML(letter.decoration?.greeting || "Dear friend,")}</p><h3>${escapeHTML(letter.title)}</h3><div class="hug-letter-content">${escapeHTML(letter.content).replace(/\n/g, "<br>")}</div><p class="hug-signature">${escapeHTML(letter.signature || "Someone who wishes you well")}</p></article>`;
+  const signature = letter.decoration?.include_signature === false ? "" : letter.signature || "Someone who wishes you well";
+  return `<article class="hug-paper ${hugPaperClass(letter)} ${hugLayoutClass(letter)}"><div class="hug-paper-decoration" aria-hidden="true">${escapeHTML(hugDecor(letter))}</div><p class="hug-greeting">${escapeHTML(letter.decoration?.greeting || "Dear friend,")}</p><h3>${escapeHTML(letter.title)}</h3><div class="hug-letter-content">${escapeHTML(letter.content).replace(/\n/g, "<br>")}</div>${signature ? `<p class="hug-signature">${escapeHTML(signature)}</p>` : ""}</article>`;
 }
 function savedHugIds() { try { return JSON.parse(localStorage.getItem("dear-you-saved-hugs") || "[]"); } catch { return []; } }
 function hugShareText(letter) { return `${letter.title}\n\n${letter.content}\n\n— ${letter.signature || "Someone who wishes you well"}\n\nA Letter Hug from Dear You`; }
+function customizeHugForPrint(letter, sticky = false) {
+  const selectedPaper = $("#hugPrintPaper")?.value || "auto";
+  const selectedFont = $("#hugPrintFont")?.value || "auto";
+  const selectedTextSize = $("#hugPrintTextSize")?.value || "auto";
+  const includeDecoration = $("#hugPrintDecoration")?.checked !== false;
+  const includeSignature = $("#hugPrintSignature")?.checked !== false;
+  return {
+    ...letter,
+    paper_style: selectedPaper === "auto" ? (sticky ? "sticky" : letter.paper_style) : selectedPaper,
+    font_style: selectedFont === "auto" ? letter.font_style : selectedFont,
+    signature: includeSignature ? letter.signature : "",
+    decoration: {
+      ...(letter.decoration || {}),
+      symbol: includeDecoration ? (letter.decoration?.symbol || "none") : "none",
+      font_size: selectedTextSize === "auto" ? (letter.decoration?.font_size || "medium") : selectedTextSize,
+      include_signature: includeSignature,
+    },
+  };
+}
+function printFontSize(letter, sticky, size) {
+  const noteScale = size === "3in" ? 100 : size === "4in" ? 160 : 220;
+  const base = letter.decoration?.font_size === "small" ? 14 : letter.decoration?.font_size === "large" ? 19 : 16;
+  return sticky ? Math.max(8, Math.round((14 - Math.floor(letter.content.length / noteScale)) * (base / 16))) : base;
+}
+function updateHugPrintPreview(letter = activeHug, format = $("#hugPrintFormat")?.value || "letter") {
+  if (!letter) return;
+  const sticky = format === "sticky";
+  const size = sticky ? ($("#hugStickySize")?.value || "3in") : ($("#hugPrintSize")?.value || "a4");
+  const orientation = $("#hugPrintOrientation")?.value || "portrait";
+  const preview = $("#hugPrintPreview");
+  const printLetter = customizeHugForPrint(letter, sticky);
+  preview.className = `hug-print-preview preview-${sticky ? "sticky" : "letter"} ${hugPaperClass(printLetter)} ${hugLayoutClass(printLetter)}`;
+  preview.dataset.size = size;
+  preview.dataset.orientation = orientation;
+  preview.innerHTML = letterMarkup(printLetter);
+  preview.style.setProperty("--hug-print-font", `${printFontSize(printLetter, sticky, size)}px`);
+  const orientationControl = $("#hugPrintOrientation");
+  orientationControl.disabled = sticky;
+  $("#hugPrintLetterSizeControl").hidden = sticky;
+  $("#hugPrintStickySizeControl").hidden = !sticky;
+  $("#hugPrintOrientationControl").hidden = sticky;
+  $("#printHugChoice").textContent = `PRINT ${sticky ? "STICKY NOTE" : "LETTER"}`;
+  $("#hugPrintPreviewSize").textContent = sticky
+    ? `${size.replace("in", "")} × ${size.replace("in", "")} inches · Square`
+    : `${size === "a4" ? "A4" : "US Letter"} · ${orientation[0].toUpperCase()}${orientation.slice(1)}`;
+}
 function printHug(letter, sticky = false) {
   const root = $("#hugPrint");
   const selectedSize = $(sticky ? "#hugStickySize" : "#hugPrintSize")?.value || (sticky ? "3in" : "a4");
   const size = sticky ? (/^(3in|4in|5in)$/.test(selectedSize) ? selectedSize : "3in") : (/^(a4|letter)$/.test(selectedSize) ? selectedSize : "a4");
   const orientation = $("#hugPrintOrientation")?.value || "portrait";
-  root.className = `hug-print ${sticky ? "print-sticky" : "print-letter"} ${hugPaperClass(letter)}`;
+  const printLetter = customizeHugForPrint(letter, sticky);
+  root.className = `hug-print ${sticky ? "print-sticky" : "print-letter"} ${hugPaperClass(printLetter)}`;
   root.dataset.size = sticky ? size : "letter";
   root.dataset.orientation = orientation;
-  const noteScale = size === "3in" ? 100 : size === "4in" ? 160 : 220;
-  const printFontSize = sticky ? Math.max(9, 14 - Math.floor(letter.content.length / noteScale)) : 16;
-  root.style.setProperty("--hug-print-font", `${printFontSize}px`);
-  root.innerHTML = letterMarkup(letter);
+  root.style.setProperty("--hug-print-font", `${printFontSize(printLetter, sticky, size)}px`);
+  root.innerHTML = letterMarkup(printLetter);
   root.hidden = false;
   document.body.classList.add("printing-hug");
   const printStyle = document.createElement("style");
@@ -103,8 +149,35 @@ function renderHugGrid() {
 function revealHug(letter) {
   activeHug = letter;
   const saved = savedHugIds().includes(letter.id);
-  $("#hugReveal").innerHTML = `<div class="hug-open-envelope" aria-hidden="true">✉</div><p class="eyebrow">THIS LETTER FOUND YOU FOR A REASON</p>${letterMarkup(letter)}<div class="hug-reveal-actions"><button class="outline-btn" id="anotherHug" type="button">GIVE ME ANOTHER LETTER</button><button class="outline-btn" id="saveActiveHug" type="button">${saved ? "SAVED ♥" : "SAVE THIS LETTER ♡"}</button><button class="outline-btn" id="shareActiveHug" type="button">SHARE</button><label>LETTER SIZE <select id="hugPrintSize"><option value="a4">A4</option><option value="letter">US Letter</option></select></label><label>STICKY NOTE SIZE <select id="hugStickySize"><option value="3in">3 × 3 in</option><option value="4in">4 × 4 in</option><option value="5in">5 × 5 in</option></select></label><label>ORIENTATION <select id="hugPrintOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><button class="outline-btn" id="printHugLetter" type="button">PRINT LETTER</button><button class="outline-btn" id="printHugSticky" type="button">PRINT STICKY NOTE</button></div>`;
+  $("#hugReveal").innerHTML = `
+    <div class="hug-open-envelope" aria-hidden="true">✉</div>
+    <p class="eyebrow">THIS LETTER FOUND YOU FOR A REASON</p>
+    ${letterMarkup(letter)}
+    <div class="hug-reveal-actions">
+      <button class="outline-btn" id="anotherHug" type="button">GIVE ME ANOTHER LETTER</button>
+      <button class="outline-btn" id="saveActiveHug" type="button">${saved ? "SAVED ♥" : "SAVE THIS LETTER ♡"}</button>
+      <button class="outline-btn" id="shareActiveHug" type="button">SHARE</button>
+    </div>
+    <section class="hug-print-customizer" id="hugPrintCustomizer" aria-labelledby="hugPrintHeading">
+      <div class="hug-print-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h3 id="hugPrintHeading">Customize your print</h3></div>
+        <label>PRINT FORMAT <select id="hugPrintFormat"><option value="letter">Letter</option><option value="sticky">Sticky note</option></select></label>
+      </div>
+      <div class="hug-print-options">
+        <label>PAPER STYLE <select id="hugPrintPaper"><option value="auto">Match format</option><option value="classic">White</option><option value="cream">Cream</option><option value="pink">Soft pink</option><option value="lavender">Lavender</option><option value="baby-blue">Baby blue</option><option value="mint">Mint green</option><option value="peach">Peach</option><option value="sticky">Butter yellow</option><option value="grid">Notebook grid</option><option value="lined">Lined notebook</option><option value="floral">Floral</option><option value="minimal">Minimalist</option><option value="parchment">Vintage parchment</option></select></label>
+        <label>TYPE STYLE <select id="hugPrintFont"><option value="auto">Original style</option><option value="handwritten">Handwritten</option><option value="serif">Elegant serif</option><option value="rounded">Soft rounded</option><option value="sans">Minimal sans-serif</option></select></label>
+        <label>TEXT SIZE <select id="hugPrintTextSize"><option value="auto">Original size</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+        <label id="hugPrintLetterSizeControl">LETTER SIZE <select id="hugPrintSize"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+        <label id="hugPrintStickySizeControl" hidden>STICKY NOTE SIZE <select id="hugStickySize"><option value="3in">3 × 3 in</option><option value="4in">4 × 4 in</option><option value="5in">5 × 5 in</option></select></label>
+        <label id="hugPrintOrientationControl">ORIENTATION <select id="hugPrintOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+        <label class="hug-print-check"><input id="hugPrintDecoration" type="checkbox" checked> Include decoration</label>
+        <label class="hug-print-check"><input id="hugPrintSignature" type="checkbox" checked> Include signature</label>
+      </div>
+      <div class="hug-print-preview-heading"><span>LIVE PREVIEW</span><span id="hugPrintPreviewSize">A4 · Portrait</span></div>
+      <div id="hugPrintPreview" class="hug-print-preview" aria-live="polite"></div>
+      <div class="hug-print-buttons"><button class="primary-btn" id="printHugChoice" type="button">PRINT LETTER</button></div>
+    </section>`;
   $("#hugReveal").hidden = false;
+  updateHugPrintPreview(letter);
   $("#hugReveal").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 async function loadApprovedHugs() {
@@ -668,7 +741,11 @@ $("#hugGrid").addEventListener("click", async (event) => {
   const letter = hugLetters.find((item) => item.id === (open?.dataset.hugOpen || save?.dataset.hugSave || print?.dataset.hugPrint));
   if (!letter) return;
   if (open) return revealHug(letter);
-  if (print) return printHug(letter, false);
+  if (print) {
+    revealHug(letter);
+    $("#hugPrintCustomizer").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   const ids = savedHugIds();
   const next = ids.includes(letter.id) ? ids.filter((id) => id !== letter.id) : [...ids, letter.id];
   localStorage.setItem("dear-you-saved-hugs", JSON.stringify(next));
@@ -694,8 +771,12 @@ $("#hugReveal").addEventListener("click", async (event) => {
   if (event.target.closest("#shareActiveHug")) {
     try { if (navigator.share) await navigator.share({ title: activeHug.title, text: hugShareText(activeHug) }); else { await navigator.clipboard.writeText(hugShareText(activeHug)); showToast("Letter copied so you can share it."); } } catch (error) { if (error.name !== "AbortError") showToast("Could not share this letter.", "error"); }
   }
-  if (event.target.closest("#printHugLetter")) printHug(activeHug, false);
-  if (event.target.closest("#printHugSticky")) printHug(activeHug, true);
+  if (event.target.closest("#printHugChoice")) printHug(activeHug, $("#hugPrintFormat").value === "sticky");
+});
+$("#hugReveal").addEventListener("change", (event) => {
+  if (event.target.closest("#hugPrintFormat, #hugPrintPaper, #hugPrintFont, #hugPrintTextSize, #hugPrintSize, #hugStickySize, #hugPrintOrientation, #hugPrintDecoration, #hugPrintSignature")) {
+    updateHugPrintPreview(activeHug, $("#hugPrintFormat").value);
+  }
 });
 $("#previewHug").addEventListener("click", () => {
   const letter = { title: $("#hugTitle").value || "Your letter title", content: $("#hugContent").value || "Your letter will appear here.", signature: $("#hugSignature").value, paper_style: $("#hugPaper").value, font_style: $("#hugFont").value, decoration: { greeting: $("#hugGreeting").value || "Dear friend,", symbol: $("#hugDecoration").value, alignment: $("#hugAlignment").value, font_size: $("#hugFontSize").value } };
