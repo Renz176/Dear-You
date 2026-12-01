@@ -92,7 +92,7 @@ function renderHugGrid() {
   const search = $("#hugSearch").value.trim().toLocaleLowerCase();
   const category = $("#hugCategory").value;
   const saved = savedHugIds();
-  const rows = hugLetters.filter((letter) => (!showOnlySavedHugs || saved.includes(letter.id)) && (category === "all" || letter.category === category) && (!search || `${letter.title} ${letter.content} ${letter.category}`.toLocaleLowerCase().includes(search)));
+  const rows = hugLetters.filter((letter) => (!showOnlySavedHugs || saved.includes(letter.id)) && (category === "all" || letter.category === category) && (!search || `${letter.title} ${letter.content} ${letter.category} ${letter.signature || ""}`.toLocaleLowerCase().includes(search)));
   const featured = hugLetters.find((letter) => letter.is_featured);
   const featuredRoot = $("#hugFeatured");
   featuredRoot.hidden = showOnlySavedHugs || !featured;
@@ -656,6 +656,10 @@ $("#writeHug").addEventListener("click", () => $("#hugEditorDialog").showModal()
 $("#cancelHugEditor").addEventListener("click", () => $("#hugEditorDialog").close());
 $("#showSavedHugs").addEventListener("click", () => { showOnlySavedHugs = !showOnlySavedHugs; renderHugGrid(); });
 $("#hugSearch").addEventListener("input", renderHugGrid);
+$("#hugSearchForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  renderHugGrid();
+});
 $("#hugCategory").addEventListener("change", renderHugGrid);
 $("#hugGrid").addEventListener("click", async (event) => {
   const open = event.target.closest("[data-hug-open]");
